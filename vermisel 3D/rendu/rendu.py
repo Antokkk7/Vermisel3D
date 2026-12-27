@@ -334,19 +334,147 @@ boite('g_bas', G_ + Vector((-30, 5, 0)), G_ + Vector((30, 5.6, 2.0)), gm); boite
 for i in range(-5, 6): boite('g_p', G_ + Vector((i * 5.2 - .55, 4.9, 2)), G_ + Vector((i * 5.2 + .55, 5.6, 9.2)), gm); boite('g_m', G_ + Vector((i * 5.2 + 2.52, 5.2, 2)), G_ + Vector((i * 5.2 + 2.68, 5.45, 9.2)), noirp); boite('g_t', G_ + Vector((i * 5.2, 5.2, 6.4)), G_ + Vector((i * 5.2 + 5.2, 5.45, 6.55)), noirp); lampe('g_l', 'AREA', G_ + Vector((i * 5.2 + 2.6, 4.7, 6)), 55, BLEU, G_ + Vector((i * 5.2 + 2.6, -5, 0)), 3)
 panneau('g_so', G_ + Vector((10.4, 4.85, 11)), 3.6, 1.25, (0, -1, 0), image('gso', 'sortie', emi=4))
 # rue : la sortie
-R_ = plateau(1700); boite('r_route', R_ + Vector((-90, -22, -.3)), R_ + Vector((90, 4, 0)), bitume); boite('r_trot', R_ + Vector((-90, 4, -.3)), R_ + Vector((90, 13, .35)), beton, .05); [boite('r_l', R_ + Vector((-60 + i * 12, -9.2, 0)), R_ + Vector((-54 + i * 12, -8.8, .02)), blancp) for i in range(11)]
-boite('r_ecole', R_ + Vector((-44, 42, 0)), R_ + Vector((30, 60, 21)), W('ecole', (.10, .085, .075), (.15, .13, .115), .4, .9)); boite('r_toit', R_ + Vector((-45, 41, 21)), R_ + Vector((31, 61, 22)), noirp)
-for a in range(10):
-    for b in range(3): boite('r_f', R_ + Vector((-40 + a * 7, 41.8, 3 + b * 6)), R_ + Vector((-36 + a * 7, 42, 7 + b * 6)), fen[0] if (a, b) == (6, 1) else fen[1])
-texte('r_nom', 'COLLÈGE  VERMISEL', R_ + Vector((-7, 41.6, 19.6)), 2.0, (0, -1, 0), W('lettres', (.75, .72, .62), rug=.4, emi=.6), ep=.1); boite('r_mur', R_ + Vector((-90, 13, 0)), R_ + Vector((-9, 14, 3.2)), beton, .05); boite('r_mur2', R_ + Vector((3, 13, 0)), R_ + Vector((90, 14, 3.2)), beton, .05)
+fen.append(W('fenr', (1, .50, .15), emi=.5)); menui = W('menuiserie', (.34, .34, .33), rug=.5)
+R_ = plateau(1700); boite('r_route', R_ + Vector((-90, -22, -.3)), R_ + Vector((90, 4, 0)), bitume); boite('r_trot', R_ + Vector((-90, 4, -.3)), R_ + Vector((90, 13, .35)), beton, .05); [boite('r_l', R_ + Vector((-60 + i * 12, -9.2, 0)), R_ + Vector((-54 + i * 12, -8.8, .02)), blancp) for i in range(11) if i not in (4, 5)]
+boite('r_ecole', R_ + Vector((-37, 42, 0)), R_ + Vector((23, 60, 21)), W('ecole', (.10, .085, .075), (.15, .13, .115), .4, .9)); boite('r_toit', R_ + Vector((-38, 41, 21)), R_ + Vector((24, 61, 22)), noirp)
+for a in range(1, 9):
+    for b in range(3):
+        if (a, b) == (5, 0): continue
+        x, z = -40 + a * 7, 3 + b * 6; boite('r_f', R_ + Vector((x, 41.8, z)), R_ + Vector((x + 4, 42, z + 4)), fen[2] if (a, b) == (6, 1) else fen[1]); boite('r_ap', R_ + Vector((x - .3, 41.3, z - .3)), R_ + Vector((x + 4.3, 42, z)), beton)
+        for q in (0, 1.9, 3.8): boite('r_mo', R_ + Vector((x + q, 41.65, z)), R_ + Vector((x + q + .2, 41.85, z + 4)), menui)
+        for q in (0, 2.5, 3.8): boite('r_mo', R_ + Vector((x, 41.65, z + q)), R_ + Vector((x + 4, 41.85, z + q + .2)), menui)
+texte('r_nom', 'COLLÈGE  VERMISEL', R_ + Vector((-7, 41.6, 19.6)), 2.0, (0, -1, 0), W('lettres', (.75, .72, .62), rug=.4, emi=.6), ep=.1); boite('r_mur', R_ + Vector((-40, 13, 0)), R_ + Vector((-9, 14, 3.2)), beton, .05); boite('r_mur2', R_ + Vector((3, 13, 0)), R_ + Vector((26, 14, 3.2)), beton, .05)
 for x in (-9, 3): boite('r_pil', R_ + Vector((x - .8, 12.6, 0)), R_ + Vector((x + .8, 14.4, 7)), beton, .1)
 for i in range(9): cyl('r_gr', R_ + Vector((3.4 + i * .1, 14 + i * .72, .3)), R_ + Vector((3.4 + i * .1, 14 + i * .72, 6)), .09, noirp, 10)
 [boite('r_gb', R_ + Vector((3.3, 14, z)), R_ + Vector((3.5, 20, z + .2)), noirp, 0, (0, 0, -.13)) for z in (1, 5.6)]
 for x in (-24, 20):
     cyl('r_lam', R_ + Vector((x, 5.5, 0)), R_ + Vector((x, 5.5, 15)), .2, gris, 14); boite('r_br', R_ + Vector((x - .1, 1.8, 14.8)), R_ + Vector((x + .1, 5.6, 15.1)), gris); boite('r_te', R_ + Vector((x - .5, .6, 14.6)), R_ + Vector((x + .5, 2.4, 14.9)), W('sodr', SODIUM, emi=30), .05); lampe('r_sp', 'SPOT', R_ + Vector((x, 1.5, 14.4)), 5200, SODIUM, R_ + Vector((x, 2, 0)), .4, 125, .7)
-for i, x in enumerate((-66, -52, 40, 55)): lo, hi = bbox(O['tree_Mesh']); t = O['tree_Mesh'].copy(); sc.collection.objects.link(t); t.matrix_world = Matrix.Translation(R_ + Vector((x, 26 + 5 * (i % 2), 0))) @ Matrix.Scale(.95, 4) @ Matrix.Rotation(i * 2.1, 4, 'Z') @ Matrix.Translation(-Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))) @ O['tree_Mesh'].matrix_world
-lampe('r_fac', 'AREA', R_ + Vector((-7, 20, 3)), 5200, CHAUD, R_ + Vector((-7, 42, 15)), 14); lampe('r_por', 'POINT', R_ + Vector((-3, 16, 8)), 700, CHAUD, taille=.6)
+for i, x in enumerate((-29, -60, 16, 52)): lo, hi = bbox(O['tree_Mesh']); t = O['tree_Mesh'].copy(); sc.collection.objects.link(t); t.matrix_world = Matrix.Translation(R_ + Vector((x, 26 + 5 * (i % 2), 0))) @ Matrix.Scale(.95, 4) @ Matrix.Rotation(i * 2.1, 4, 'Z') @ Matrix.Translation(-Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))) @ O['tree_Mesh'].matrix_world
+lampe('r_fac', 'AREA', R_ + Vector((-7, 20, 3)), 4200, CHAUD, R_ + Vector((-7, 42, 15)), 14).visible_glossy = False; lampe('r_por', 'POINT', R_ + Vector((-3, 16, 8)), 700, CHAUD, taille=.6)
 disque(R_ + Vector((62, 330, 118)), 17, R_ + Vector((0, -40, 8))); boite('r_h', R_ + Vector((-300, 14, -1)), R_ + Vector((300, 400, -.1)), W('pel', (.010, .018, .010), rug=1))
+
+# rue : quartier (1 m = 2 unites)
+RQ = random.Random(11); P3 = lambda x, y, z: R_ + Vector((x, y, z))
+def prisme(n, pts, a, b, m, axe='y', bi=0):
+    """extrude un profil : (x, z) le long de y, ou (y, z) le long de x"""
+    f = (lambda p, t: P3(p[0], t, p[1])) if axe == 'y' else (lambda p, t: P3(t, p[0], p[1])); k = len(pts); me = D.meshes.new(n); me.from_pydata([f(p, a) for p in pts] + [f(p, b) for p in pts], [], [tuple(range(k)), tuple(range(2 * k - 1, k - 1, -1))] + [(i, k + i, k + (i + 1) % k, (i + 1) % k) for i in range(k)])
+    B = bmesh.new(); B.from_mesh(me); bmesh.ops.recalc_face_normals(B, faces=B.faces)
+    if bi: bmesh.ops.bevel(B, geom=B.edges[:], offset=bi, segments=3, profile=.5, affect='EDGES', clamp_overlap=True)
+    B.to_mesh(me); B.free(); return lie(O.new(n, me), m)
+feuil = W('haie', (.010, .022, .010), (.045, .080, .030), 3.2, .9, relief=1.0); sapin = W('sapin', (.008, .020, .014), (.030, .060, .036), 2.6, .95, relief=1.0); tuile = W('tuile', (.055, .022, .014), (.14, .055, .034), 1.8, .8, relief=.7, etire=(1, .25, 3)); ardoise = W('ardoise', (.020, .024, .032), (.05, .056, .07), 1.8, .6, relief=.6, etire=(1, .25, 3))
+def buisson(x, y, z, rx, ry, rz, m=feuil, n=3):
+    me = D.meshes.new('buisson'); B = bmesh.new(); bmesh.ops.create_icosphere(B, subdivisions=n, radius=1)
+    for q in B.verts: k = 1 + RQ.uniform(-.13, .13); q.co = (q.co.x * rx * k, q.co.y * ry * k, q.co.z * rz * k)
+    B.to_mesh(me); B.free(); o = lie(O.new('buisson', me), m); o.location = P3(x, y, z); return o
+def haie(x0, x1, y, h, e=1.1):
+    n = max(1, round((x1 - x0) / 1.3)); boite('haie', P3(x0, y - e * .7, 0), P3(x1, y + e * .7, h * .85), feuil, .2)
+    for i in range(n + 1):
+        for z in (.35, .85): buisson(x0 + (x1 - x0) * i / n, y, h * z, 1.05, e, h * .3, n=2)
+def conifere(x, y, h, r):
+    cyl('tronc', P3(x, y, 0), P3(x, y, h * .2), r * .12, ecorce, 10)
+    for i in range(7):
+        k = i / 7; me = D.meshes.new('sapin'); B = bmesh.new(); bmesh.ops.create_cone(B, cap_ends=True, segments=22, radius1=r * (1 - k * .88), radius2=r * .10 * (1 - k), depth=h * .27)
+        for q in B.verts: w = RQ.uniform(.80, 1.12); q.co.x *= w; q.co.y *= w; q.co.z += RQ.uniform(-.25, .1)
+        B.to_mesh(me); B.free(); lie(O.new('sapin', me), sapin).location = P3(x, y, h * (.24 + k * .72))
+def fenetre_(x, y, z, l, h, allume, volet):
+    boite('f_v', P3(x - l / 2, y - .08, z), P3(x + l / 2, y + .05, z + h), fen[2] if allume else fen[1]); boite('f_a', P3(x - l / 2 - .25, y - .45, z - .22), P3(x + l / 2 + .25, y, z), beton)
+    for q in (-l / 2, -.08, l / 2 - .16): boite('f_m', P3(x + q, y - .16, z), P3(x + q + .16, y, z + h), menui)
+    for q in (0, h * .62, h - .16): boite('f_m', P3(x - l / 2, y - .16, z + q), P3(x + l / 2, y, z + q + .16), menui)
+    if volet: [boite('volet', P3(x + q, y - .2, z - .05), P3(x + q + l * .48, y, z + h + .05), volet, .03) for q in (-l * 1.0, l * .52)]
+def maison(x, y, l, p, h, t, mur, toit, volet, lum, pignon=False, chem=1):
+    """x, y : milieu de la facade ; lum : fenetres eclairees ; pignon : pignon sur rue"""
+    boite('maison', P3(x - l / 2, y, 0), P3(x + l / 2, y + p, h), mur); boite('soub', P3(x - l / 2 - .1, y - .1, 0), P3(x + l / 2 + .1, y + p, 1.1), beton); d = 1.0
+    if pignon:
+        prisme('m_pi', [(x - l / 2, h), (x + l / 2, h), (x, h + t)], y, y + p, mur); k = t / (l / 2)
+        for q in (-1, 1): prisme('m_to', [(x + q * (l / 2 + d), h - d * k), (x, h + t), (x, h + t + .55), (x + q * (l / 2 + d), h - d * k + .55)], y - .9, y + p + .9, toit)
+        cyl('m_oe', P3(x, y - .12, h + t * .32), P3(x, y + .1, h + t * .32), .8, fen[2] if 9 in lum else fen[1], 24)
+    else:
+        prisme('m_to', [(y - d, h - .2), (y - d, h + .3), (y + p / 2, h + t), (y + p + d, h + .3), (y + p + d, h - .2)], x - l / 2 - .8, x + l / 2 + .8, toit, 'x'); cyl('m_go', P3(x - l / 2 - .8, y - d - .15, h), P3(x + l / 2 + .8, y - d - .15, h), .2, gris, 12)
+        if 9 in lum or 8 in lum: prisme('m_lu', [(x - 1.7, h + 1), (x + 1.7, h + 1), (x + 1.7, h + 3.6), (x, h + 4.8), (x - 1.7, h + 3.6)], y + .6, y + p / 2, mur); fenetre_(x, y + .55, h + 1.4, 2, 2.1, 9 in lum, None)
+    for i in range(chem): cx = x + l * (.28 if i == 0 else -.3); boite('m_ch', P3(cx - .8, y + p * .55, h), P3(cx + .8, y + p * .55 + 1.5, h + t + 1.6), brique, .04); cyl('m_mi', P3(cx, y + p * .55 + .75, h + t + 1.6), P3(cx, y + p * .55 + .75, h + t + 2.3), .35, terrec, 14, .28)
+    n = max(2, int(l // 6)); pas = l / n; po = 0 if x > 0 else n - 1
+    for i in range(n):
+        cx = x - l / 2 + pas * (i + .5)
+        for e in range(max(1, int(h // 5.4))):
+            if e == 0 and i == po:
+                boite('m_po', P3(cx - 1.1, y - .15, .5), P3(cx + 1.1, y + .05, 5), volet, .04); boite('m_se', P3(cx - 1.6, y - 1.6, 0), P3(cx + 1.6, y, .5), beton, .05); boite('m_au', P3(cx - 1.8, y - 1.7, 5.4), P3(cx + 1.8, y, 5.7), toit, .04)
+                boite('m_ap', P3(cx + 1.45, y - .4, 4.1), P3(cx + 1.75, y - .05, 4.7), ampoule, .05); lampe('m_lp', 'POINT', P3(cx + 1.6, y - 1.1, 4.3), 130, CHAUD, taille=.25)
+            else: fenetre_(cx, y, 2 + e * 5.4, 2.1, 2.7, (e * n + i) in lum, volet)
+def voiture(x, y, m, s=1):
+    P = lambda *q: [(x + s * a, b) for a, b in q]; L_ = 3.5; prisme('v_ca', P((-4.2, .75), (-4.3, 1.5), (-3.9, 1.95), (-2.2, 2.1), (3.2, 2.05), (4.1, 1.75), (4.3, 1.2), (4.2, .75)), y, y + L_, m, bi=.16)
+    prisme('v_vi', P((-2.2, 2.0), (-1.0, 3.0), (1.7, 3.05), (3.0, 2.0)), y + .22, y + L_ - .22, verre, bi=.1); prisme('v_to', P((-1.2, 2.94), (-.9, 3.12), (1.6, 3.17), (1.95, 2.94)), y + .18, y + L_ - .18, m, bi=.08)
+    for a in (-2.2, -.05, .35, 2.95): prisme('v_mo', P((a, 2.0), (a + .16, 2.0), ({-2.2: -.92, 2.95: 1.75}.get(a, a) + .16, 3.02), ({-2.2: -.92, 2.95: 1.75}.get(a, a), 3.02)), y + .17, y + L_ - .17, m)
+    for a in (-2.6, 2.6):
+        for b in (y - .03, y + L_ - .55): cyl('v_ro', P3(x + a, b, .78), P3(x + a, b + .58, .78), .78, pneu, 28); cyl('v_ja', P3(x + a, b - .03, .78), P3(x + a, b + .1, .78), .46, acier, 10)
+    boite('v_ph', P3(x + s * -4.36, y + .25, 1.3), P3(x + s * -4.0, y + .95, 1.65), blancp, .05); boite('v_fe', P3(x + s * 4.02, y - .04, 1.35), P3(x + s * 4.3, y + .8, 1.75), rouge, .05); boite('v_bs', P3(x - 4, y - .05, 1.12), P3(x + 4, y + .02, 1.22), noirp); [boite('v_pg', P3(x + s * a, y - .08, 1.62), P3(x + s * a + .4, y, 1.72), acier) for a in (-.1, 2.0)]
+brique = W('brique', (.10, .035, .022), (.19, .075, .05), 2.2, .9, relief=.5); terrec = W('terrecuite', (.22, .08, .04), rug=.9); pneu = W('pneu', (.012, .012, .013), rug=.85); ampoule = W('ampoule', (1, .75, .42), emi=9)
+crep = [W(f'crepi{i}', a, tuple(1.25 * q for q in a), .7, .92, relief=.2) for i, a in enumerate(((.30, .25, .17), (.24, .15, .10), (.25, .26, .26), (.33, .29, .23), (.17, .20, .22)))]; vol_ = [W(f'volet{i}', a, rug=.55) for i, a in enumerate(((.05, .12, .16), (.12, .04, .03), (.05, .11, .06), (.16, .15, .13)))]
+# maisons voisines, puis rangee de derriere et immeubles au loin
+maison(-52, 25, 21, 16, 11, 7, crep[0], tuile, vol_[0], (3, 8), chem=2); maison(-76, 29, 18, 16, 11, 9, crep[2], ardoise, vol_[1], (0, 9), True)
+maison(39.5, 26, 19, 16, 11, 9, crep[3], tuile, vol_[2], (1, 4, 9), True); maison(62.5, 24, 21, 16, 11, 7, crep[1], ardoise, vol_[3], (2, 4))
+for i, (x, y, l) in enumerate(((-96, 74, 22), (-72, 70, 20), (-50, 78, 21), (34, 76, 20), (57, 70, 22), (80, 76, 21), (103, 72, 20))): maison(x, y, l, 15, 11 if i % 3 else 16.2, 7 + i % 2, crep[(i * 2 + 1) % 5], (tuile, ardoise)[i % 2], vol_[i % 4], {RQ.randrange(9), RQ.randrange(6)}, i % 2 == 0)
+for x, y, l, h in ((-128, 170, 34, 62), (-84, 190, 30, 78), (-40, 205, 38, 66), (118, 190, 32, 60), (160, 180, 36, 72)):
+    boite('r_im', P3(x, y, 0), P3(x + l, y + 20, h), crep[4]); boite('r_it', P3(x + 6, y + 4, h), P3(x + 14, y + 12, h + 4), noirp)
+    for a in range(int(l // 5)):
+        for b in range(int(h // 6) - 1): boite('r_if', P3(x + 1.5 + a * 5, y - .1, 5 + b * 6), P3(x + 4.3 + a * 5, y + .1, 8.4 + b * 6), fen[2] if RQ.random() < .22 else fen[1])
+# clocher
+boite('r_cl', P3(44, 128, 0), P3(54, 138, 40), beton); prisme('r_cf', [(43, 40), (55, 40), (49, 62)], 127, 139, ardoise); boite('r_ce', P3(47, 127.8, 30), P3(51, 128, 36), fen[2])
+# jardins
+haie(-62, -53.5, 14, 3.2); haie(-49, -41.5, 14, 3.2); haie(27.5, 33.5, 14, 3.0); haie(38, 49, 14, 3.2); haie(52, 73, 14, 3.6); haie(-86, -66, 14, 3.4)
+for g in (33.8, -53.2):
+    for x in (g, g + 3.8): boite('r_pp', P3(x - .3, 13.4, 0), P3(x + .3, 14.6, 4), beton, .06)
+    [boite('r_pt', P3(g + .4 + i * .42, 13.9, .4), P3(g + .62 + i * .42, 14.05, 3.3 + .25 * math.sin(i * .45)), menui) for i in range(8)]; [boite('r_pt', P3(g + .3, 14.05, z), P3(g + 3.6, 14.15, z + .2), menui) for z in (1, 2.6)]
+for x, y, h, r_ in ((-65, 34, 23, 4.0), (27, 36, 19, 3.2), (51, 32, 21, 3.6), (-41, 64, 30, 5.0), (28, 62, 28, 4.6), (-18, 74, 36, 6)): conifere(x, y, h, r_)
+for i in range(11):
+    x = -36 + i * 5.7
+    if not -11 < x < 5: buisson(x, 38.5 + RQ.uniform(-.8, .8), 2.2, 2.6 + RQ.random(), 1.8, 2.4 + RQ.random())
+# college : entree, corniche, horloge, drapeaux, toit
+for x in (-6.2, -2.9): boite('r_po', P3(x, 41.7, .9), P3(x + 3.1, 41.95, 7.2), W('hall', (.45, .62, .42), rug=.3, emi=.28)); [boite('r_pm', P3(x + a, 41.5, .9), P3(x + a + .25, 41.8, 7.2), noirp) for a in (0, 2.85)]; [boite('r_pm', P3(x, 41.5, z), P3(x + 3.1, 41.8, z + .3), noirp) for z in (.9, 3.4, 6.9)]
+boite('r_au', P3(-8.4, 36.6, 7.7), P3(2.4, 42, 8.3), beton, .08); [cyl('r_ac', P3(x, 37.2, 0), P3(x, 37.2, 7.7), .22, gris, 14) for x in (-7.8, 1.8)]; [boite('r_ma', P3(-7.6, 38.8 + i, 0), P3(1.6, 42, .3 * (i + 1)), beton, .04) for i in range(3)]; lampe('r_ha', 'AREA', P3(-3, 39.4, 7.5), 260, CHAUD, P3(-3, 39, 0), 3)
+boite('r_ch', P3(-7, 14, -.05), P3(1, 39, .06), beton); boite('r_so', P3(-37.2, 41.7, 0), P3(23.2, 42, 2), beton); [boite('r_co', P3(-37.3, 41.5, z), P3(23.3, 42, z + .35), beton) for z in (8.05, 14.05)]
+for x in (-37, 22.4): cyl('r_go', P3(x + .3, 41.6, 0), P3(x + .3, 41.6, 21), .2, gris, 12)
+for x, l, h in ((-31, 3, 4), (-20, 5, 2.4), (10, 3, 4), (16, 5, 2.2)): boite('r_ed', P3(x, 47, 22), P3(x + l, 50, 22 + h), brique if h > 3 else gris, .05)
+cyl('r_an', P3(4, 50, 22), P3(4, 50, 30), .1, gris, 8); [boite('r_an', P3(4 - k, 49.95, z), P3(4 + k, 50.05, z + .1), gris) for k, z in ((1.6, 29), (1.2, 28), (.8, 27))]
+for k, c_ in enumerate(((.02, .04, .25), (.6, .6, .6), (.45, .02, .02))): prisme('r_dr', [(4.6 + k * 1.1, 10.0 - .12 * k), (5.7 + k * 1.1, 9.88 - .12 * k), (5.7 + k * 1.1, 12.3 - .25 * k), (4.6 + k * 1.1, 12.4 - .25 * k)], 39.4 - k * .15, 39.45 - k * .15, W(f'drap{k}', c_, rug=.9))
+cyl('r_ha', P3(4.5, 42, 8.6), P3(4.5, 39.2, 12.8), .1, acier, 10)
+# grilles sur le mur
+for x0, x1 in ((-39.5, -10), (4, 25.5)):
+    [boite('r_gz', P3(x0, 13.42, z), P3(x1, 13.58, z + .14), noirp) for z in (3.6, 5.7)]
+    for i in range(int((x1 - x0) / .95)): boite('r_gz', P3(x0 + i * .95, 13.45, 3.2), P3(x0 + i * .95 + .11, 13.55, 6.2), noirp)
+# trottoir et chaussee
+[boite('r_jo', P3(-90 + i * 4, 4.9, .34), P3(-89.93 + i * 4, 13, .356), noirp) for i in range(45)]; boite('r_bo', P3(-90, 4, 0), P3(90, 4.9, .42), W('bordure', (.30, .30, .29), (.42, .42, .40), .8, .9, relief=.3), .06)
+[boite('r_pa', P3(-9.2 + i * 2.1, -17, 0), P3(-8.1 + i * 2.1, 3.4, .025), W('peinture', (.16, .16, .155), (.40, .40, .38), 1.1, .85)) for i in range(7)]; [cyl('r_pl', P3(x, y, 0), P3(x, y, .03), 1.2, W('fonte', (.05, .05, .052), rug=.45, met=.8), 32) for x, y in ((15, -4), (-22, -13))]
+[boite('r_ca', P3(x - 1.2, 3.1, .0), P3(x + 1.2, 4.0, .03), noirp) for x in (-17, 25)]
+# mobilier : abribus, banc, poubelles, panneaux, boite aux lettres, bancs, velos
+for x in (24.4, 33): boite('r_ab', P3(x, 11.6, .35), P3(x + .2, 11.8, 5.6), noirp); boite('r_ab', P3(x, 8.4, .35), P3(x + .2, 8.6, 5.4), noirp)
+boite('r_at', P3(23.9, 7.8, 5.5), P3(33.7, 12.2, 5.8), noirp, .06); vt = W('vitrabri', (.55, .70, .72), rug=.05); vt.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = 1; vt.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = 1.05
+boite('r_av', P3(24.6, 11.68, .9), P3(33, 11.74, 5.3), vt); boite('r_as', P3(26, 10.2, 1.5), P3(31, 11.2, 1.7), bois, .04); [boite('r_as', P3(x, 10.5, .35), P3(x + .15, 10.9, 1.5), noirp) for x in (26.6, 30.2)]; lampe('r_al', 'AREA', P3(28.8, 10, 5.4), 90, (.8, .92, 1), P3(28.8, 10, 0), 2)
+panneau('r_ap', P3(24.35, 10.1, 3.1), 2.2, 3.4, (-1, 0, 0), image('rap', 'affiche1', emi=.5)); boite('r_ai', P3(24.38, 8.9, 1.2), P3(24.55, 11.3, 5), noirp); panneau('r_ap2', P3(31.6, 11.6, 3.6), 1.6, 2.24, (0, -1, 0), image('rap2', 'affiche3', emi=.25))
+texte('r_bus', 'BUS', P3(28.8, 7.75, 5.65), .75, (0, -1, 0), W('busl', (.9, .8, .3), emi=1.6), ep=.02)
+for x, y in ((9, 11.8), (-28.5, 11.8)): cyl('r_pb', P3(x, y, .35), P3(x, y, 2.3), .5, vol_[2], 24, .62); cyl('r_pb', P3(x, y, 2.3), P3(x, y, 2.45), .7, noirp, 24)
+cyl('r_pn', P3(-13, 5.6, .35), P3(-13, 5.6, 7.4), .11, acier, 12); prisme('r_pr', [(-14.3, 5.6), (-11.7, 5.6), (-13, 7.9)], 5.38, 5.44, W('sigr', (.65, .03, .03), rug=.35)); prisme('r_pr', [(-13.85, 5.85), (-12.15, 5.85), (-13, 7.35)], 5.33, 5.37, W('sigb', (.75, .75, .72), rug=.35)); boite('r_pq', P3(-14.1, 5.36, 4.5), P3(-11.9, 5.44, 5.3), W('sigb2', (.75, .75, .72), rug=.35), .02); texte('r_pe', 'ÉCOLE', P3(-13, 5.33, 4.9), .55, (0, -1, 0), noirp, ep=.01)
+boite('r_bl', P3(12, 11.6, 1.6), P3(13.5, 12.6, 3.7), W('poste', (.70, .48, .03), rug=.35), .12); boite('r_bl', P3(12.6, 12, .35), P3(12.9, 12.3, 1.6), gris); boite('r_bf', P3(12.25, 11.55, 3.05), P3(13.25, 11.62, 3.2), noirp)
+for x in (-34.5,): boite('r_bc', P3(x, 10.3, 1.5), P3(x + 4, 11.6, 1.65), bois, .05); boite('r_bc', P3(x, 11.5, 1.9), P3(x + 4, 11.65, 2.9), bois, .05); [boite('r_bc', P3(x + a, 10.4, .35), P3(x + a + .15, 11.6, 1.5), noirp) for a in (.4, 3.4)]
+# voitures garees, fils electriques, lampadaires en plus
+voiture(-22, .2, W('car1', (.10, .012, .014), rug=.25, coat=.8), 1); voiture(-32.6, .3, W('car2', (.035, .055, .09), rug=.25, coat=.8), -1); voiture(49, .2, W('car3', (.18, .18, .19), rug=.3, met=.5, coat=.6), 1)
+for x in (-42, 35.8, 91): cyl('r_te', P3(x, 12.2, 0), P3(x, 12.2, 24), .3, boisv, 14, .22); boite('r_te', P3(x - .12, 10.6, 22.6), P3(x + .12, 13.8, 22.9), boisv); [cyl('r_is', P3(x, 12.2 + d, 22.9), P3(x, 12.2 + d, 23.4), .12, blancp, 10) for d in (-1.4, 0, 1.4)]
+for a, b in ((-140, -42), (-42, 35.8), (35.8, 91)):
+    for d in (-1.4, 0, 1.4): cable('r_fil', [P3(a, 12.2 + d, 23.4), P3((a + b) / 2, 12.2 + d, 23.4 - abs(b - a) * .032), P3(b, 12.2 + d, 23.4)], .045, noirp)
+for x in (-68, 62): cyl('r_lam', P3(x, 5.5, 0), P3(x, 5.5, 15), .2, gris, 14); boite('r_te', P3(x - .5, .6, 14.6), P3(x + .5, 2.4, 14.9), D.materials['R_sodr'], .05); boite('r_br', P3(x - .1, 1.8, 14.8), P3(x + .1, 5.6, 15.1), gris); lampe('r_sp', 'SPOT', P3(x, 1.5, 14.4), 5200, SODIUM, P3(x, 2, 0), .4, 125, .7)
+for x in (-52, 39.5, 62, -76): lampe('r_ja', 'AREA', P3(x, 16, 2), 850, SODIUM, P3(x, 26, 9), 9).visible_glossy = False
+for x, y in ((-70, 60), (50, 60), (90, 62)): lampe('r_j2', 'POINT', P3(x, y, 14), 5200, SODIUM, taille=2).visible_glossy = False
+
+# tableau noir : chargement, menu, aide, credits
+M_ = plateau(2700); mtab = W('murtableau', (.50, .47, .40), (.60, .56, .48), .5, .9, relief=.2, split=-6.6, bas=(.30, .50, .54)); boite('m_mur', M_ + Vector((-60, .3, -30)), M_ + Vector((60, .9, 30)), mtab)
+TAB = {n: panneau('tableau_' + n, M_ + Vector((0, -.02, 0)), 20, 10.6, (0, -1, 0), image('tab' + n, 'tableau_' + n, rug=.75)) for n in ('menu', 'charge', 'aide', 'credits')}
+for a, b in (((-10.35, -.22, 5.3), (10.35, .3, 5.65)), ((-10.35, -.22, -5.65), (10.35, .3, -5.3)), ((-10.35, -.22, -5.3), (-10, .3, 5.3)), ((10, -.22, -5.3), (10.35, .3, 5.3)), ((-9, -1.0, -5.75), (9, .1, -5.6)), ((-9, -1.05, -5.7), (9, -.95, -5.5))): boite('m_cadre', M_ + Vector(a), M_ + Vector(b), bois, .04)
+for x, c, l in ((-7.2, (.85, .85, .80), .8), (-6.1, (.86, .66, .16), .6), (-5.3, (.75, .25, .22), .5), (3.0, (.85, .85, .80), .7)): cyl('m_craie', M_ + Vector((x, -.6, -5.5)), M_ + Vector((x + l, -.5, -5.5)), .1, W(f'craie{x}', c, rug=.95), 14)
+boite('m_eponge', M_ + Vector((5.2, -.85, -5.58)), M_ + Vector((6.9, -.2, -5.3)), boisf, .04); boite('m_feutre', M_ + Vector((5.2, -.85, -5.32)), M_ + Vector((6.9, -.2, -5.0)), W('feutre', (.30, .31, .30), (.52, .53, .5), 5, 1, relief=.6), .05)
+PHOTO = [panneau('m_photo', M_ + Vector((6.95, -.12, -1.1)), 4.5, 4.67, (0, -1, .03), image('patron', 'photo_equipe', rug=.35), roul=-.07), boite('m_scotch', M_ + Vector((6.2, -.22, .95)), M_ + Vector((7.7, -.17, 1.4)), W('scotch', (.70, .62, .38), rug=.5), 0, (0, .06, 0))]
+for a, b in (((-80, 0, 21), (80, .3, 60)), ((-80, 0, -60), (80, .3, 7.5)), ((-80, 0, 7), (-20, .3, 22)), ((-3, 0, 7), (80, .3, 22)), ((-11.9, 0, 7), (-11.5, .3, 22)), ((-20, 0, 14.6), (-3, .3, 14.9))): boite('m_gobo', M_ + Vector(a) + Vector((0, -30, 0)), M_ + Vector(b) + Vector((0, -30, 0)), noirp)
+lampe('m_l1', 'AREA', M_ + Vector((-3, -9, 10)), 900, CHAUD, M_ + Vector((-1, 0, 0)), 5); lampe('m_l2', 'AREA', M_ + Vector((14, -10, 2)), 160, VERT, M_ + Vector((5, 0, 0)), 4)
+def montre(n): cache(*TAB.values()); cache(TAB[n], v=False); cache(*PHOTO, v=n not in ('charge', 'credits'))
+coin = lambda x0, y0, x1, y1: [tuple(M_ + Vector((x0 / 120 - 10, -.02, 5.3 - y0 / 120))), tuple(M_ + Vector((x1 / 120 - 10, -.02, 5.3 - y1 / 120)))]
 
 # ================================================================ VUES : position, cible, focale, zones cliquables, lune, exposition
 v = Vector; Z = {}
@@ -380,7 +508,9 @@ for n, g in (('cartable', False), ('cartable_vide', True)): Vue(n, B_ + v((.3, -
 Vue('digicode', C_ + v((1.5, -13, .1)), C_ + v((1.5, 0, -.25)), 40, {'t' + t: [o] for t, o in TOU.items()}, **nul)
 Vue('tasse', E_ + v((.3, -2.6, 9.4)), E_ + v((0, -.1, .5)), 48, **nul)
 Vue('passage', G_ + v((0, -17, 4.6)), G_ + v((0, 5, 5.0)), 30, **nul)
-Vue('rue', R_ + v((-3, -30, 6.5)), R_ + v((0, 20, 9.5)), 24, sun=((-.35, -.8, -.5), .35), expo=.6)
+Vue('rue', R_ + v((-4, -33, 6.5)), R_ + v((-4, 20, 9.9)), 21, sun=((-.35, -.8, -.5), .5), expo=.95)
+
+for n in TAB: Vue('tableau_' + n, M_ + v((0, -21.8, .1)), M_ + v((0, 0, -.1)), 35, {'jouer': coin(130, 650, 810, 860), 'aide': coin(130, 880, 990, 1005), 'credits': coin(130, 1030, 580, 1150)} if n == 'menu' else {}, (lambda n=n: montre(n)), sun=((.36, .88, -.42), 2.6), expo=.35)
 
 # ================================================================ rendu
 pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices()

@@ -6,7 +6,7 @@ Z = json.load(open(R + '/zones.json')); Z['cadenas_gif'] = json.load(open(R + '/
 meta = lambda l='': {'Color': 'Base1', 'Comment': '', 'Label': l, 'ScriptingName': ''}
 son = lambda p='', rep=False, v=.7: {'Path': f'Sounds/{p}' if p else '', 'Range': 0, 'Repeat': rep, 'Volume': v}
 S, T, ID = {}, [], {}
-CHAISE, PORTE, SAC, PIECE = 'Pulling out a chair sound effect.mp3', 'cadenas.wav', 'WoW bag sound effects.mp3', 'Coin Pickup Sound.mp3'; MANGE, BOIT, MORT, ERREUR, PAS = 'Manger dans Minecraft [bruitage].mp3', 'Minecraft Drinking Sound Effect.mp3', 'Mario Death - Sound Effect (HD).mp3', 'Windows 10 Error Sound.mp3', 'FOOTSTEPS SOUND EFFECT (HD).mp3'
+CHAISE, PORTE, SAC, PIECE = 'Pulling out a chair sound effect.ogg', 'cadenas.wav', 'WoW bag sound effects.ogg', 'Coin Pickup Sound.ogg'; MANGE, BOIT, MORT, ERREUR, PAS = 'Manger dans Minecraft [bruitage].ogg', 'Minecraft Drinking Sound Effect.ogg', 'Mario Death - Sound Effect (HD).ogg', 'Windows 10 Error Sound.ogg', 'FOOTSTEPS SOUND EFFECT (HD).ogg'
 def scene(nom, img, texte='', amb='nuit.wav', typ=0, rep=False, indices=None, oter=(), vol=.5, xy=(0, 0)):
     i = ID[nom] = len(ID) + 1
     S[nom] = {'Ambience': son(amb, True, vol), 'BackClickAreas': [], 'ClickAreas': [], 'Components': [], 'Cue': [{'Key': k, 'Values': v} for k, v in (indices or {}).items()], 'CuesToRemove': list(oter), 'Gifs': [], 'Image': f'Scenes/{img}.jpg', 'ImageSize': [W, H], 'Journal': '', 'JournalBlink': False, 'Metadata': meta(nom), 'ObjectName': 'Scene', 'Objects': [], 'Path': f'{P0}/Scene.{i}', 'Rect': [xy[0] * 520, xy[1] * 520, 400, 400], 'RepeatText': rep, 'SceneType': typ, 'Sonar': False, 'StartText': texte, 'TextAreas': [], 'id': i}
@@ -25,8 +25,12 @@ def film(nom, img, gif, n, vers, snd='', plus='', amb='nuit.wav', texte='', xy=(
     scene(nom, img, texte, amb, xy=xy); element(nom, 'Gifs', 'Gif', (0, 0, 1, 1), 0, snd, Image=f'Scenes/{gif}.gif', Frames=[0] * (n - 1) + [2]); FILE.append(('g', nom, None, 0, (r(vers, '', plus),)))
 TOUT = (0, 0, 1, 1); A = lambda v, k: Z[v][k]
 
+# ================================================================ 0. le menu
+scene('menu', 'menu', typ=1, xy=(-1, 0)); scene('aide', 'aide', xy=(-1, 1)); scene('credits', 'credits', xy=(-1, 2))
+for k, v in (('jouer', 'bureau'), ('aide', 'aide'), ('credits', 'credits')): zone('menu', A('tableau_menu', k), r(v, snd='molette.wav'))
+retour('aide', r('menu')); retour('credits', r('menu'))
 # ================================================================ 1. la salle de classe
-scene('bureau', 'bureau', "Hum...\nHein ?...\nJe me suis endormi ?\nQuelle heure est-il !?", typ=1, xy=(0, 0)); zone('bureau', TOUT, r('salle', snd=CHAISE))
+scene('bureau', 'bureau', "Hum...\nHein ?...\nJe me suis endormi ?\nQuelle heure est-il !?", xy=(0, 0)); zone('bureau', TOUT, r('salle', snd=CHAISE))
 scene('salle', 'salle', "Plus personne... et tout est éteint.\nIl faut que je sorte d'ici.", indices={'cle': ["Le prof a laissé un mot, collé sur son écran.", "Le cadenas attend une heure, en quatre chiffres.\n8h25 s'écrirait 0825.", "Les horaires des sonneries sont affichés à côté de la porte.\nÀ quelle heure finissent les cours le vendredi ?"]}, xy=(1, 0))
 p, h = A('salle', 'porte'), A('salle', 'horaires'); zone('salle', (p[0], p[1], h[2], p[3]), r('porte')); zone('salle', A('salle', 'fenetre'), r('fenetre'), m=.03); zone('salle', A('salle', 'telephone'), r('telephone')); zone('salle', A('salle', 'postit'), r('postit')); zone('salle', A('salle', 'sac'), r('cadenas', '!ouvert'), r('cartable', 'ouvert !cle', snd=SAC), r('cartable_vide', 'cle', snd=SAC))
 for n, tx in (('porte', "La porte de la salle.\nPourvu qu'elle soit ouverte..."), ('porte_fermee', "La porte est fermée ?!\nJe suis enfermé et c'est vendredi soir ?!")): scene(n, 'porte', tx, rep=n != 'porte', xy=(2, 0 if n == 'porte' else 1)); zone(n, A('porte', 'poignee'), r('porte_fermee', '!cle', fondu=0, snd='molette.wav'), r('marche1', 'cle', snd=PORTE), m=0); zone(n, A('porte', 'horaires'), r('horaires')); retour(n, r('salle'))
@@ -68,7 +72,7 @@ for k in list('1234567890') + ['OK']: element('digicode', 'TextAreas', 'TextArea
 FINS = {(0, 0): "Je suis enfin dehors... mais il est 23h30 !", (0, 1): "Je suis enfin dehors ! Il est 23h30.\nJe me sens quand même un peu mal pour l'enfant\nqui a perdu son Pokémon à cause de moi...", (1, 0): "Je suis enfin dehors ! Il est 23h45, mais je n'ai pas faim,\nhéhé...", (1, 1): "Je suis enfin dehors ! Il est 23h45, je n'ai pas faim...\nmais cet élève va me détester lundi."}
 film('marche3', 'noir', 'marche_rue', 14, 'fin', 'pas.wav', xy=(9, 5))
 for (l, c), tx in FINS.items(): n = f'dehors{l}{c}'; scene(n, 'rue', tx, oter=['mot', 'hexa'], xy=(6 + l * 2 + c, 5)); zone(n, TOUT, r('marche3')); FILE.append(('t', 'digicode', None, 0, (r(n, COND(l, c)),)))
-scene('fin', 'fin', "Merci de m'avoir aidé à sortir du collège, ahahah...\nHein, mais où allez-vous ?\nFaire de la danse ? OK, pas de problème alors !", 'PKM XY Prof Sycamores theme.mp3', typ=2, rep=True, vol=.7, xy=(10, 5))
+scene('fin', 'fin', "Merci de m'avoir aidé à sortir du collège, ahahah...\nHein, mais où allez-vous ?\nFaire de la danse ? OK, pas de problème alors !", 'PKM XY Prof Sycamores theme.ogg', typ=2, rep=True, vol=.7, xy=(10, 5))
 
 for q, s, z, m, routes in FILE:
     if q == 'z': de = element(s, 'ClickAreas', 'ClickArea', z, m)

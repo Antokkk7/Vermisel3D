@@ -28,7 +28,7 @@ Ce jeu sert de prototype pour tester des mécaniques simples de game design mais
 | `moteur/` | Le moteur SEGMent, sans aucun fichier du jeu |
 | `vermisel 3D/` | Les sources 3D (scène Blender, modèles, textures) |
 | `vermisel 3D/rendu/` | Les scripts qui fabriquent les images, les GIF, les sons et `Game.segment` |
-| `vermisel 3D/originaux/` | Les visuels et le `Game.segment` de la première version |
+| `vermisel 3D/originaux/` | Les visuels, les sons MP3, l'écran de chargement et le `Game.segment` de la première version |
 | `Vermisel3D.bat` | Lance le moteur sur le dossier `jeu/` |
 
 Le lanceur indique au moteur où trouver le jeu avec les variables d'environnement `SEGMENT_GAME_FOLDER` et `SEGMENT_GAME_FILE`.
@@ -42,6 +42,8 @@ Pour lancer le jeu, exécuter :
 `Vermisel3D.bat`
 
 Ne pas lancer `moteur/SEGMent.exe` directement : il ne trouverait pas le jeu.
+
+La touche Échap passe la vidéo d'introduction. Pendant la partie, elle propose de quitter le jeu.
 
 ---
 
@@ -67,16 +69,28 @@ python verifier.py ../../jeu
 Pour refaire les images (Blender 5, Python avec Pillow et NumPy), avec `RENDUS` un dossier temporaire :
 
 ```
+python tableau.py
 blender -b --disable-autoexec "../Classe/salle de classe.blend" -P rendu.py -- RENDUS
 python images.py RENDUS ../../jeu
 ```
 
 Le fichier `.blend` n'est jamais modifié. Si une caméra change, copier ensuite `RENDUS/zones*.json` dans `zones/` : ils contiennent la position des zones cliquables.
 
+`tableau.py` dessine à la craie le menu, l'aide, les crédits et l'écran de chargement (`jeu/UI/TitleLoading.png`).
+
+Les sons doivent être en OGG ou en WAV : sous Windows, le moteur ne lit pas les MP3 et ils restent muets. Pour convertir un dossier de MP3 :
+
+```
+blender -b -P sons.py -- ../originaux/Sounds ../../jeu/Sounds
+```
+
 ---
 
 ## Captures d’écran
 
+![Menu principal](jeu/Scenes/menu.jpg)
+Le menu principal\
+</br>
 ![Vue de la salle](jeu/Scenes/salle.jpg)
 Une salle de classe, le point de départ...\
 </br>

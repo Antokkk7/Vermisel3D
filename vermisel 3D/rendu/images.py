@@ -92,7 +92,7 @@ def marches(l=LG[0], n=14):
     V = {0: .25, 1: .65, n - 3: .7, n - 2: .3, n - 1: 0}; noir = lambda L: [i.point(lambda v, c=V.get(k, 1): int(v * c)) for k, i in enumerate(L)]   # le moteur ne sait faire que des fondus blancs
     f = E('passage'); gif('marche_couloir', noir([marcheur(f, (-90 + i * 1140 / (n - 1)) * k, 505 * k, 400 * k, i / 6, 1, reflet=.35) for i in range(n)]), 120, 128)
     f = E('cour'); gif('marche_cour', noir([marcheur(f, (1010 - i * 620 / (n - 1)) * k, (560 - i * 8) * k, (430 - i * 15) * k, i / 6, -1) for i in range(n)]), 120, 128)
-    f = E('rue'); gif('marche_rue', noir([marcheur(f, (400 + i * 660 / (n - 1)) * k, 455 * k, 215 * k, i / 6, 1) for i in range(n)]), 130, 128)
+    f = E('rue'); gif('marche_rue', noir([marcheur(f, (490 + i * 360 / (n - 1)) * k, 466 * k, 118 * k, i / 6, 1, reflet=.3) for i in range(n)]), 130, 128)
 # ---------------------------------------------------------------- les deux "mauvaises idees"
 def eclair(d, a, b, n, w, c):
     P = [a] + [(a[0] + (b[0] - a[0]) * i / n + random.gauss(0, 26), a[1] + (b[1] - a[1]) * i / n + random.gauss(0, 26)) for i in range(1, n)] + [b]; d.line(P, fill=c, width=w, joint='curve')
@@ -106,6 +106,9 @@ def morts():
     c = etalonne(src('chute'), grain=0); fr = [etalonne(src('fenetre'), grain=0).resize(s, Image.LANCZOS)]
     for i in range(7): e = 1.45 + i * i * .12; g = c.resize((round(960 * e), round(540 * e)), Image.BILINEAR).rotate(i * 7, Image.BILINEAR); x, y = (g.width - 960) // 2, (g.height - 540) // 2; g = g.crop((x, y, x + 960, y + 540)); fr.append(Image.blend(g, g.filter(ImageFilter.BoxBlur(2 + i * 2)), .6))
     noir = Image.new('RGB', s, (6, 6, 9)); d = ImageDraw.Draw(noir); d.text((480, 240), 'SPLATCH', font=F('impact', 110), fill=(150, 20, 24), anchor='mm'); fr.append(noir); sauve(noir.resize((W, H), Image.LANCZOS), 'mort_chute'); gif('chute', [i.resize(LG, Image.LANCZOS) for i in fr], [350] + [100] * 7 + [900], 128)
+def menus():
+    for n in ('menu', 'aide', 'credits'): sauve(etalonne(src('tableau_' + n)), n)
+    os.makedirs(JEU + '/UI', exist_ok=True); etalonne(src('tableau_charge'), grain=0).save(JEU + '/UI/TitleLoading.png', optimize=True)
 def fleche():
     sauve(Image.new('RGB', (W, H), (0, 0, 0)), 'noir')
     n = 512; b = Image.new('L', (n * 2, n * 2)); ImageDraw.Draw(b).line([(780, 250), (780, 560), (330, 560)], fill=255, width=96, joint='curve'); d = ImageDraw.Draw(b); d.ellipse((732, 202, 828, 298), fill=255); d.polygon([(130, 560), (420, 370), (420, 750)], fill=255); b = b.resize((n, n), Image.LANCZOS); o = Image.new('RGBA', (n, n)); s = b.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(7))
@@ -125,4 +128,4 @@ def sons():
     for d in (0, .52): k = int(d * sr); m = np.arange(len(t) - k) / sr; pas[k:] += np.sin(2 * np.pi * 85 * m) * np.exp(-m * 38) + bruit(len(m), 200, 1800) * 14 * np.exp(-m * 55)
     wav('pas', pas, .5)
 if __name__ == '__main__':
-    for f in SEUL or 'vues cadenas sac marches morts fleche sons'.split(): globals()[f](); print(f, 'ok', flush=True)
+    for f in SEUL or 'vues cadenas sac marches morts fleche sons menus'.split(): globals()[f](); print(f, 'ok', flush=True)
