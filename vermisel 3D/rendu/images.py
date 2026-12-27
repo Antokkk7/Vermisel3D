@@ -1,0 +1,128 @@
+"""Etalonnage des rendus, images 2D, GIF et sons.  python images.py RENDUS JEU"""
+import sys, os, json, math, random, wave
+import numpy as np
+from multiprocessing import Pool
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
+R, JEU = sys.argv[1], sys.argv[2]; ICI = os.path.dirname(os.path.abspath(__file__)); W, H = 1920, 1080; SEUL = sys.argv[3:] 
+SC, OB, SO = (JEU + '/' + d for d in ('Scenes', 'Objects', 'Sounds')); [os.makedirs(d, exist_ok=True) for d in (SC, OB, SO)]
+rng = np.random.default_rng(7); random.seed(7)
+F = lambda n, t: ImageFont.truetype(f'C:/Windows/Fonts/{n}.ttf', t)
+yy, xx = np.mgrid[0:H, 0:W]; VIG = 1 - .42 * np.clip(((xx / W - .5) ** 2 + (yy / H - .5) ** 2) * 2, 0, 1) ** 1.2
+def etalonne(im, bloom=.35, grain=2.2, sat=1.12):
+    a = np.asarray(im.convert('RGB'), np.float32); l = a.max(2, keepdims=True); h = Image.fromarray((a * np.clip((l - 185) / 70, 0, 1)).astype('uint8'))
+    g = sum(np.asarray(h.filter(ImageFilter.GaussianBlur(r)), np.float32) for r in (8, 28, 70)); a = 255 - (255 - a) * (255 - np.clip(g * bloom, 0, 255)) / 255
+    m = a.mean(2, keepdims=True); a = (m + (a - m) * sat) * VIG[..., None]; a += rng.normal(0, grain, (H, W, 1)); return Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
+src = lambda n: Image.open(f'{R}/{n}.png').convert('RGB').resize((W, H), Image.LANCZOS)
+def sauve(im, n): im.convert('RGB').save(f'{SC}/{n}.jpg', quality=91, subsampling=0)
+
+# ---------------------------------------------------------------- vues 3D
+VUES = 'bureau salle porte horaires postit telephone fenetre couloir profs_off profs_on cafe_off cafe_on prise_off prise_on cour cour_vide gants gants_vide cloture cartable cartable_vide digicode tasse rue'.split()
+def vue(n): sauve(etalonne(src(n)), n)
+def vues():
+    with Pool(4) as q: q.map(vue, [n for n in VUES if os.path.exists(f'{R}/{n}.png')])
+    if not os.path.exists(f'{R}/rue.png'): return
+    f = etalonne(src('rue'), grain=0).filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * .45)); d = ImageDraw.Draw(f); d.text((W / 2, 400), 'FIN', font=F('impact', 230), fill=(244, 236, 210), anchor='mm'); sauve(f, 'fin')
+# ---------------------------------------------------------------- cadenas : fond + 4 molettes de 10 images
+def gif(nom, imgs, ms, couleurs=64, boucle=True):
+    n = len(imgs); w, h = imgs[0].size; mos = Image.new('RGB', (w, h * n)); [mos.paste(i, (0, h * k)) for k, i in enumerate(imgs)]
+    a = np.asarray(mos).reshape(-1, 3); v = a[(a.max(1).astype(int) - a.min(1)) > 95]   # les petites couleurs vives comptent autant que le decor
+    if len(v) > 50: v = np.resize(rng.permutation(v), (len(a) // 3 // w * w, 3)).reshape(-1, w, 3); mos = Image.fromarray(np.vstack([np.asarray(mos), v]))
+    pal = mos.quantize(couleurs, method=Image.MEDIANCUT, kmeans=1); fr = [i.convert('RGB').quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG if couleurs > 32 else Image.Dither.NONE) for i in imgs]
+    fr[0].save(f'{SC}/{nom}.gif', save_all=True, append_images=fr[1:], duration=ms, disposal=1, optimize=False, **({'loop': 0} if boucle else {}))
+def cadenas():
+    Z = json.load(open(R + '/zones.json'))['cadenas']; ims = [etalonne(src(f'cadenas_{c}'), grain=0) for c in range(10)]; sauve(ims[0], 'cadenas'); z = {}
+    for i in range(4):
+        x0, y0, x1, y1 = Z[f'm{i}']; b = (round(x0 * W), round(y0 * H), round(x1 * W), round(y1 * H)); z[f'g{i}'] = [b[0] / W, b[1] / H, b[2] / W, b[3] / H]; gif(f'molette{i + 1}', [m.crop(b) for m in ims], 200, 128)
+    json.dump(z, open(R + '/zones2.json', 'w'))
+# ---------------------------------------------------------------- interieur du sac d'eleve (montages d'origine detoures)
+def tissu(c):
+    n = np.zeros((H, W))
+    for k, p in ((9, 1.), (20, .6), (60, .35)): n += p * np.asarray(Image.fromarray(rng.random((H // (H // k) + 2, W // (H // k) + 2)).astype('float32')).resize((W, H), Image.BICUBIC))
+    tr = ((np.sin(xx * 1.15) + np.sin(yy * 1.15)) * .5 * .07 + rng.normal(0, .035, (H, W))); r = np.hypot((xx - W / 2) / W, (yy - H / 2) / H); l = (.50 + .13 * (n - n.mean()) + tr * 1.5 + .05 * np.sin(xx / 37 + 5 * n)) * np.clip(1.75 - 2.1 * r, .12, 2)
+    return Image.fromarray(np.clip(np.array(c)[None, None] * l[..., None] * 2, 0, 255).astype('uint8'))
+def sac():
+    f = tissu((30, 40, 74)); d = ImageDraw.Draw(f); P = [(W / 2 + 905 * math.copysign(abs(math.cos(t)) ** .35, math.cos(t)), H / 2 + 500 * math.copysign(abs(math.sin(t)) ** .35, math.sin(t))) for t in np.linspace(0, 2 * math.pi, 900)]
+    m = Image.new('L', (W, H), 255); ImageDraw.Draw(m).polygon(P, fill=0); bord = tissu((12, 17, 40)); f.paste(bord, (0, 0), m); om = m.filter(ImageFilter.GaussianBlur(45)); f = Image.composite(Image.new('RGB', (W, H)), f, ImageChops.multiply(om, ImageChops.invert(m)).point(lambda v: int(v * .9)))
+    d = ImageDraw.Draw(f); d.line(P + P[:2], fill=(18, 18, 22), width=26); acc = 0; q = P[0]
+    for p in P[1:]:
+        acc += math.dist(p, q); q = p
+        if acc > 11: acc = 0; a = math.atan2(p[1] - H / 2, p[0] - W / 2); d.ellipse((p[0] - 4, p[1] - 4, p[0] + 4, p[1] + 4), fill=(176, 160, 110))
+    CON = [(274, 360), (285, 342), (300, 340), (695, 340), (709, 352), (711, 551), (711, 572), (731, 697), (729, 729), (714, 741), (281, 741), (259, 726), (253, 704), (275, 572), (275, 551)]
+    PHO = [(600, 288), (987, 287), (940, 564), (690, 571), (595, 339)]; CAH = [(1389, 578), (1690, 560), (1594, 974), (1097, 974)]; LU = [(1132, 616), (1150, 624), (1161, 620), (1335, 667), (1387, 578), (1260, 760), (1178, 860), (1101, 839), (1096, 829), (1075, 827)]
+    LU = [(1132, 616), (1150, 624), (1161, 620), (1325, 664), (1178, 860), (1101, 839), (1096, 829), (1075, 827)]
+    PHOV = [(600, 288), (987, 287), (940, 564), (709, 571), (709, 352), (695, 340), (596, 340)]
+    def piece(im, poly, ech, pos, rot=0, cle=None):
+        x0, y0, x1, y1 = min(p[0] for p in poly), min(p[1] for p in poly), max(p[0] for p in poly), max(p[1] for p in poly); c = im.crop((x0, y0, x1, y1)).convert('RGB'); k = Image.new('L', ((x1 - x0) * 4, (y1 - y0) * 4)); ImageDraw.Draw(k).polygon([((a - x0) * 4, (b - y0) * 4) for a, b in poly], fill=255); k = k.resize(c.size, Image.LANCZOS)
+        if cle: a = np.asarray(c, int); k = Image.fromarray(((a[..., 0] * 1.05 >= a[..., 2]) * 255).astype('uint8')).filter(ImageFilter.MedianFilter(3))
+        c.putalpha(k); c = c.resize((round(c.width * ech), round(c.height * ech)), Image.LANCZOS).rotate(rot, Image.BICUBIC, expand=True); return c, pos
+    z = {}
+    for lu in (1, 0):
+        for cr in (0, 1):
+            im = Image.open(f"{ICI}/../originaux/Scenes/intérieur sac {'avec' if lu else 'sans'} LU et pokemon{' crash' if cr else ''}.png").convert('RGB'); ph = im.copy(); d = ImageDraw.Draw(ph); d.polygon([(712, 527), (945, 521), (938, 562), (712, 569)], fill=(246, 244, 238)); d.text((735, 524), 'c h', font=F('segoeprb', 30), fill=(20, 24, 60)); d.text((868, 530), '1 / 2', font=F('segoeprb', 20), fill=(170, 30, 30)); g = f.copy()
+            L = [('photo', piece(ph, PHOV, 1.36, (200 + round((596 - 253) * 1.36), 209 - round((340 - 287) * 1.36)))), ('console', piece(im, CON, 1.36, (200, 209))), ('marteaux', piece(im, [(1320, 295), (1515, 295), (1515, 415), (1320, 415)], 1.25, (1330, 180), 0, 1))] + ([('lu', piece(im, LU, 1.22, (960, 640), 4))] if lu else []) + [('cahier', piece(im, CAH, 1.12, (1080, 440), 2))]
+            for n, (o, p) in L:
+                s = Image.new('L', (W, H)); s.paste(o.getchannel('A'), (p[0] + 14, p[1] + 20)); s = s.filter(ImageFilter.GaussianBlur(16)).point(lambda v: int(v * .75)); g = Image.composite(Image.new('RGB', (W, H), (2, 3, 10)), g, s); b = Image.new('RGB', o.size); b.paste(o.convert('RGB')); g.paste(b.point(lambda v: int(v * .92)), p, o); z[n] = [p[0] / W, p[1] / H, (p[0] + o.width) / W, (p[1] + o.height) / H]
+            sauve(etalonne(g, .08), f"sac_{'lu' if lu else 'vide'}_{'crash' if cr else 'ok'}")
+    # la page du cahier
+    p = Image.new('RGB', (W, H), (238, 234, 220)); d = ImageDraw.Draw(p)
+    for y in range(-20, H, 27): d.line((0, y, W, y), fill=(200, 206, 224) if (y + 20) % 108 else (150, 140, 190), width=2)
+    for x in range(330, W, 108): d.line((x, 0, x, H), fill=(214, 206, 224), width=1)
+    d.line((320, 0, 320, H), fill=(214, 90, 100), width=3); e = (28, 40, 120); ro = (190, 30, 40)
+    d.text((430, 52), 'TECHNO : le code secret des ordinateurs', font=F('segoeprb', 50), fill=ro); d.line((430, 138, 1500, 132), fill=ro, width=4)
+    for t, y, f_, c in (('Pour une machine, chaque lettre est un nombre', 165, 40, e), ('écrit en hexadécimal (2 chiffres par lettre) :', 220, 40, e), ('a = 61      b = 62      c = . .      d = 64', 330, 56, e), ('e = . .      f = 66      g = . .      h = . .', 430, 56, e), ('Exemple :  « bad »  ->  62 61 64', 580, 46, (30, 110, 60)), ('Exercice : complète le tableau.', 690, 40, e), ('(on suit simplement l\'ordre de l\'alphabet)', 745, 34, (100, 100, 120)), ('Toujours en minuscules !!', 850, 44, ro)): d.text((430, y), t, font=F('segoepr', f_), fill=c)
+    d.text((1300, 880), 'pas fait...', font=F('segoeprb', 38), fill=ro); d.arc((1230, 850, 1560, 970), 0, 350, fill=ro, width=4)
+    a = np.asarray(p, float) * (1 - .22 * np.clip((xx / W - .12) * -9 + 1, 0, 1))[..., None] * np.array([1, .95, .84]); sauve(etalonne(Image.fromarray(np.clip(a * .86, 0, 255).astype('uint8')).rotate(1.2, Image.BICUBIC, fillcolor=(60, 52, 42)), .02), 'cahier'); json.dump(z, open(R + '/zones3.json', 'w'))
+# ---------------------------------------------------------------- le marcheur
+def marcheur(im, x, sol, t, phase, sens=1, c=(4, 5, 9), reflet=0):
+    """silhouette articulee : x, sol en px, t = taille, phase 0..1"""
+    K = 3; b = Image.new('L', (int(t * 1.2) * K, int(t * 1.1) * K)); d = ImageDraw.Draw(b); ox, oy, u = b.width / 2, t * 1.05 * K, t * K; P = 2 * math.pi * phase
+    bob = .012 * math.cos(2 * P); hx, hy = ox, oy - (.50 + bob) * u; ex, ey = hx + .035 * u, hy - .30 * u
+    def os_(a, b_, r1, r2): 
+        for i in range(25): q = i / 24; r = (r1 + (r2 - r1) * q) * u; X, Y = a[0] + (b_[0] - a[0]) * q, a[1] + (b_[1] - a[1]) * q; d.ellipse((X - r, Y - r, X + r, Y + r), fill=255)
+    for s in (0, math.pi):
+        an = .46 * math.sin(P + s); fl = .10 + .62 * max(0, math.cos(P + s)) ; kn = (hx + math.sin(an) * .25 * u, hy + math.cos(an) * .25 * u); ch = an - fl; pi_ = (kn[0] + math.sin(ch) * .235 * u, min(kn[1] + math.cos(ch) * .235 * u, oy - .025 * u)); os_((hx, hy), kn, .062, .046); os_(kn, pi_, .044, .028); os_(pi_, (pi_[0] + .085 * u, pi_[1] + .012 * u), .026, .018)
+        ab = -.42 * math.sin(P + s); co = (ex + math.sin(ab) * .16 * u, ey + .02 * u + math.cos(ab) * .16 * u); av = ab + .45; os_((ex, ey + .02 * u), co, .036, .030); os_(co, (co[0] + math.sin(av) * .15 * u, co[1] + math.cos(av) * .15 * u), .029, .022)
+    os_((hx, hy), (ex, ey), .072, .078); os_((ex, ey), (ex + .02 * u, ey - .08 * u), .034, .032); d.ellipse((ex - .035 * u, ey - .195 * u, ex + .085 * u, ey - .055 * u), fill=255); os_((ex + .0 * u, ey - .15 * u), (ex - .02 * u, ey - .11 * u), .05, .045); os_((ex - .10 * u, ey + .03 * u), (ex - .105 * u, ey + .17 * u), .055, .06)
+    b = b.resize((b.width // K, b.height // K), Image.LANCZOS); b = b if sens > 0 else b.transpose(Image.FLIP_LEFT_RIGHT); p = (round(x - b.width / 2), round(sol - t * 1.05)); im = im.copy()
+    if reflet: r = b.transpose(Image.FLIP_TOP_BOTTOM).filter(ImageFilter.GaussianBlur(3)).point(lambda v: int(v * reflet)); im.paste(Image.new('RGB', b.size, c), (p[0], round(sol - t * .05)), r)
+    im.paste(Image.new('RGB', b.size, c), p, b); return im
+LG = (768, 432)   # le moteur decode les GIF lentement : au-dela, le jeu se fige trop longtemps
+def marches(l=LG[0], n=14):
+    h = l * 9 // 16; k = l / 960; E = lambda s: etalonne(src(s), grain=0).resize((l, h), Image.LANCZOS)
+    V = {0: .25, 1: .65, n - 3: .7, n - 2: .3, n - 1: 0}; noir = lambda L: [i.point(lambda v, c=V.get(k, 1): int(v * c)) for k, i in enumerate(L)]   # le moteur ne sait faire que des fondus blancs
+    f = E('passage'); gif('marche_couloir', noir([marcheur(f, (-90 + i * 1140 / (n - 1)) * k, 505 * k, 400 * k, i / 6, 1, reflet=.35) for i in range(n)]), 120, 128)
+    f = E('cour'); gif('marche_cour', noir([marcheur(f, (1010 - i * 620 / (n - 1)) * k, (560 - i * 8) * k, (430 - i * 15) * k, i / 6, -1) for i in range(n)]), 120, 128)
+    f = E('rue'); gif('marche_rue', noir([marcheur(f, (400 + i * 660 / (n - 1)) * k, 455 * k, 215 * k, i / 6, 1) for i in range(n)]), 130, 128)
+# ---------------------------------------------------------------- les deux "mauvaises idees"
+def eclair(d, a, b, n, w, c):
+    P = [a] + [(a[0] + (b[0] - a[0]) * i / n + random.gauss(0, 26), a[1] + (b[1] - a[1]) * i / n + random.gauss(0, 26)) for i in range(1, n)] + [b]; d.line(P, fill=c, width=w, joint='curve')
+def morts():
+    s = (960, 540); f = etalonne(src('prise_off'), grain=0).resize(s, Image.LANCZOS); z = json.load(open(R + '/zones.json'))['prise_on']['prise']; cx, cy = (z[0] + z[2]) / 2 * 960, (z[1] + z[3]) / 2 * 540; fr = [f]
+    for i in range(6):
+        b = f.point(lambda v: int(v * .55)) if i % 2 else ImageChops.invert(f).convert('L').convert('RGB').point(lambda v: int(v * .8)); g = Image.new('RGB', s); d = ImageDraw.Draw(g)
+        for k in range(9): a = random.uniform(0, 6.28); eclair(d, (cx, cy), (cx + math.cos(a) * random.uniform(200, 620), cy + math.sin(a) * random.uniform(120, 420)), 9, random.choice((3, 5, 8)), (120, 170, 255))
+        g = ImageChops.screen(g.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, int(v * 1.6))), g.point(lambda v: min(255, int(v * 1.5)))); fr.append(ImageChops.screen(b, g))
+    noir = Image.new('RGB', s, (6, 6, 9)); d = ImageDraw.Draw(noir); d.text((480, 240), 'Bzzzt...', font=F('segoeprb', 92), fill=(150, 190, 255), anchor='mm'); fr.append(noir); sauve(noir.resize((W, H), Image.LANCZOS), 'mort_prise'); gif('electrocution', [i.resize(LG, Image.LANCZOS) for i in fr], [350] + [90] * 6 + [900], 128)
+    c = etalonne(src('chute'), grain=0); fr = [etalonne(src('fenetre'), grain=0).resize(s, Image.LANCZOS)]
+    for i in range(7): e = 1.45 + i * i * .12; g = c.resize((round(960 * e), round(540 * e)), Image.BILINEAR).rotate(i * 7, Image.BILINEAR); x, y = (g.width - 960) // 2, (g.height - 540) // 2; g = g.crop((x, y, x + 960, y + 540)); fr.append(Image.blend(g, g.filter(ImageFilter.BoxBlur(2 + i * 2)), .6))
+    noir = Image.new('RGB', s, (6, 6, 9)); d = ImageDraw.Draw(noir); d.text((480, 240), 'SPLATCH', font=F('impact', 110), fill=(150, 20, 24), anchor='mm'); fr.append(noir); sauve(noir.resize((W, H), Image.LANCZOS), 'mort_chute'); gif('chute', [i.resize(LG, Image.LANCZOS) for i in fr], [350] + [100] * 7 + [900], 128)
+def fleche():
+    sauve(Image.new('RGB', (W, H), (0, 0, 0)), 'noir')
+    n = 512; b = Image.new('L', (n * 2, n * 2)); ImageDraw.Draw(b).line([(780, 250), (780, 560), (330, 560)], fill=255, width=96, joint='curve'); d = ImageDraw.Draw(b); d.ellipse((732, 202, 828, 298), fill=255); d.polygon([(130, 560), (420, 370), (420, 750)], fill=255); b = b.resize((n, n), Image.LANCZOS); o = Image.new('RGBA', (n, n)); s = b.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(7))
+    o.paste((0, 0, 0, 255), (0, 0), s); o.putalpha(s.point(lambda v: int(v * .75))); w = Image.new('RGBA', (n, n), (244, 240, 226, 255)); w.putalpha(b); o.alpha_composite(w); o.save(OB + '/Retour.png', optimize=True)
+# ---------------------------------------------------------------- sons
+def wav(n, a, v=.5):
+    a = a / max(1e-9, np.abs(a).max()) * v; w = wave.open(f'{SO}/{n}.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050); w.writeframes((a * 32767).astype('<i2').tobytes()); w.close()
+def sons():
+    sr = 22050; T = lambda s: np.arange(int(sr * s)) / sr
+    def bruit(n, a, b): f = np.fft.rfft(rng.normal(0, 1, n)); q = np.fft.rfftfreq(n, 1 / sr); f[(q < a) | (q > b)] = 0; return np.fft.irfft(f / np.sqrt(np.maximum(q, 20)), n)
+    t = T(24); per = lambda k: np.sin(2 * np.pi * k * t / 24); vent = bruit(len(t), 60, 420); vent /= vent.std(); wav('nuit', vent * (.55 + .3 * per(2) + .15 * per(5)) + .22 * np.sin(2 * np.pi * 100 * t) * (1 + .3 * per(3)) + .3 * np.sin(2 * np.pi * 55 * t), .30)
+    hum = bruit(len(t), 80, 260); hum /= hum.std(); wav('neons', .30 * hum + sum(np.sin(2 * np.pi * f * t) / k for k, f in ((1.2, 100), (3, 200), (6, 400), (9, 600))) * (1 + .12 * per(7)), .16)
+    t = T(.09); wav('molette', np.sin(2 * np.pi * 2300 * t) * np.exp(-t * 90) + bruit(len(t), 1500, 8000) * 60 * np.exp(-t * 140), .5)
+    t = T(.55); wav('cadenas', sum(np.where(t > d, np.exp(-(t - d) * 38) * (np.sin(2 * np.pi * 1700 * t) + .6 * np.sin(2 * np.pi * 3100 * t)), 0) for d in (.02, .16)), .6)
+    t = T(1.3); wav('bzzt', np.sign(np.sin(2 * np.pi * 100 * t)) * (rng.random(len(t)) * .6 + .4) * (np.sin(2 * np.pi * 9 * t) > -.55) * np.exp(-t * .9), .45)
+    t = T(1.1); pas = np.zeros(len(t))
+    for d in (0, .52): k = int(d * sr); m = np.arange(len(t) - k) / sr; pas[k:] += np.sin(2 * np.pi * 85 * m) * np.exp(-m * 38) + bruit(len(m), 200, 1800) * 14 * np.exp(-m * 55)
+    wav('pas', pas, .5)
+if __name__ == '__main__':
+    for f in SEUL or 'vues cadenas sac marches morts fleche sons'.split(): globals()[f](); print(f, 'ok', flush=True)
