@@ -1,0 +1,3 @@
+# SEGMent decoupe Game.segment a des positions fixes : une conversion en CRLF empeche le jeu de charger.
+*.segment -text
+*.bat text eol=crlf

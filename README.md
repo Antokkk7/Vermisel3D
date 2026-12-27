@@ -5,6 +5,7 @@ Un mini‑jeu escape game en 3D construit avec **SEGMent**.
 
 ## Sommaire
 - [Présentation](#présentation)
+- [Organisation du dépôt](#organisation-du-dépôt)
 - [Lancement du jeu](#lancement-du-jeu)
 - [Modifier le jeu](#modifier-le-jeu)
 - [Captures d’écran](#captures-décran)
@@ -19,11 +20,26 @@ Ce jeu sert de prototype pour tester des mécaniques simples de game design mais
 
 ---
 
+## Organisation du dépôt
+
+| Élément | Contenu |
+| --- | --- |
+| `jeu/` | Le jeu : `Game.segment`, scènes, objets, sons, vidéos |
+| `moteur/` | Le moteur SEGMent, sans aucun fichier du jeu |
+| `vermisel 3D/` | Les sources 3D (scène Blender, modèles, textures) |
+| `Vermisel3D.bat` | Lance le moteur sur le dossier `jeu/` |
+
+Le lanceur indique au moteur où trouver le jeu avec les variables d'environnement `SEGMENT_GAME_FOLDER` et `SEGMENT_GAME_FILE`.
+
+---
+
 ## Lancement du jeu
 
 Pour lancer le jeu, exécuter :
 
-VER_mi_SEL/VER_mi_SEL/Windows/SEGMent.exe
+`Vermisel3D.bat`
+
+Ne pas lancer `moteur/SEGMent.exe` directement : il ne trouverait pas le jeu.
 
 ---
 
@@ -32,16 +48,18 @@ VER_mi_SEL/VER_mi_SEL/Windows/SEGMent.exe
 Pour éditer les éléments du jeu via **SEGMent**, ouvrir le fichier suivant :
 
 
-VER_mi_SEL/VER_mi_SEL/Windows/game/Game.segment
+`jeu/Game.segment`
+
+Ce fichier doit garder des fins de ligne LF : en CRLF, le jeu reste bloqué sur l'écran de chargement. Le fichier `.gitattributes` s'en charge pour Git.
 
 ---
 
 ## Captures d’écran
 
-![Vue de la salle](https://github.com/Antokkk7/Vermisel3D/blob/f736d86862afc10bbdd5b2be099c2c0e4ec5047b/VER_mi_SEL/VER_mi_SEL/Windows/game/Scenes/vue%20salleV2.png)
+![Vue de la salle](jeu/Scenes/vue%20salleV2.png)
 Une salle de classe, le point de départ...\
 </br>
-![Vue du couloir](https://github.com/Antokkk7/Vermisel3D/blob/main/VER_mi_SEL/VER_mi_SEL/Windows/game/Scenes/couloir.png)
+![Vue du couloir](jeu/Scenes/couloir.png)
 Le couloir, mais comment sortir...
 
 ---

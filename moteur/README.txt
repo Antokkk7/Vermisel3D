@@ -1,0 +1,1 @@
+Le jeu se lance avec Vermisel3D.bat, a la racine du depot.
