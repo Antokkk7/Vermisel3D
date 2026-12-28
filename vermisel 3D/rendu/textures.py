@@ -36,7 +36,21 @@ def telephone():
 
 def ecran():
     im = Image.new('RGB', (1280, 720), (6, 10, 18)); d = ImageDraw.Draw(im)
-    d.text((640, 330), 'Session verrouillée', font=F('arial', 64), fill=(90, 130, 170), anchor='mm'); d.text((640, 420), 'vendredi', font=F('arial', 44), fill=(60, 90, 120), anchor='mm'); im.save(f'{OUT}/ecran.png')
+    d.text((640, 330), 'Aucun signal', font=F('arial', 64), fill=(90, 130, 170), anchor='mm'); d.text((640, 420), "vérifiez l'unité centrale", font=F('arial', 44), fill=(60, 90, 120), anchor='mm'); im.save(f'{OUT}/ecran.png')
+
+def ecran_ok():
+    im = Image.new('RGB', (1280, 720), (24, 66, 104)); d = ImageDraw.Draw(im)
+    for y in range(720): d.line((0, y, 1280, y), fill=(20 + y // 26, 60 + y // 14, 98 + y // 9))
+    d.rounded_rectangle((330, 190, 1220, 600), 14, fill=(238, 241, 245)); d.rectangle((330, 204, 1220, 262), fill=(36, 92, 150)); d.text((360, 233), 'Messagerie du collège', font=F('arialbd', 38), fill='white', anchor='lm')
+    d.rounded_rectangle((370, 310, 1180, 400), 10, fill=(214, 226, 240)); d.text((400, 355), 'M. le Directeur          en ligne', font=F('arialbd', 40), fill=(30, 50, 80), anchor='lm'); d.ellipse((1120, 340, 1150, 370), fill=(40, 180, 80))
+    d.rounded_rectangle((370, 440, 760, 540), 10, fill=(40, 140, 80)); d.text((565, 490), 'Écrire', font=F('arialbd', 44), fill='white', anchor='mm'); d.rectangle((0, 672, 1280, 720), fill=(16, 26, 40)); d.text((1250, 696), '23:52', font=F('arial', 32), fill='white', anchor='rm'); im.save(f'{OUT}/ecran_ok.png')
+
+def etiq_carton():
+    im = papier(1000, 500, (236, 232, 218)); d = ImageDraw.Draw(im); d.rectangle((14, 14, 986, 486), outline=(180, 40, 40), width=10)
+    d.text((500, 150), 'SALLE INFO', font=F('impact', 150), fill=(30, 40, 70), anchor='mm'); d.text((500, 320), 'vieux PC', font=F('segoeprb', 66), fill=(30, 40, 90), anchor='mm'); im.save(f'{OUT}/carton.png')
+
+def repas():
+    im = papier(680, 300, (250, 221, 92)); d = ImageDraw.Draw(im); d.text((340, 90), 'Repas de M. Ratio', font=F('segoeprb', 56), fill=(30, 40, 90), anchor='mm'); d.text((340, 200), 'PAS TOUCHE !!', font=F('segoeprb', 64), fill=(180, 40, 40), anchor='mm'); im.save(f'{OUT}/repas.png')
 
 def etiquette(nom, txt, w, h, bg, fg, s, font='arialbd'):
     im = Image.new('RGB', (w, h), bg); d = ImageDraw.Draw(im); d.multiline_text((w / 2, h / 2), txt, font=F(font, s), fill=fg, anchor='mm', align='center', spacing=14); im.save(f'{OUT}/{nom}.png')
@@ -58,7 +72,7 @@ def horloge():
     d.ellipse((286, 286, 314, 314), fill=(160, 30, 30)); im.save(f'{OUT}/horloge.png')
 
 if __name__ == '__main__':
-    postit(); horaires(); telephone(); ecran(); affiches(); horloge()
+    postit(); horaires(); telephone(); ecran(); ecran_ok(); etiq_carton(); repas(); affiches(); horloge()
     etiquette('sortie', 'SORTIE', 700, 240, (8, 120, 52), (235, 255, 240), 150)
     etiquette('profs', 'SALLE DES\nPROFESSEURS', 700, 300, (32, 44, 66), (235, 235, 235), 88)
     etiquette('cour', 'COUR', 500, 200, (32, 44, 66), (235, 235, 235), 120)

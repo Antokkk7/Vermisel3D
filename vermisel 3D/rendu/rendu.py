@@ -473,6 +473,106 @@ boite('m_eponge', M_ + Vector((5.2, -.85, -5.58)), M_ + Vector((6.9, -.2, -5.3))
 PHOTO = [panneau('m_photo', M_ + Vector((6.95, -.12, -1.1)), 4.5, 4.67, (0, -1, .03), image('patron', 'photo_equipe', rug=.35), roul=-.07), boite('m_scotch', M_ + Vector((6.2, -.22, .95)), M_ + Vector((7.7, -.17, 1.4)), W('scotch', (.70, .62, .38), rug=.5), 0, (0, .06, 0))]
 for a, b in (((-80, 0, 21), (80, .3, 60)), ((-80, 0, -60), (80, .3, 7.5)), ((-80, 0, 7), (-20, .3, 22)), ((-3, 0, 7), (80, .3, 22)), ((-11.9, 0, 7), (-11.5, .3, 22)), ((-20, 0, 14.6), (-3, .3, 14.9))): boite('m_gobo', M_ + Vector(a) + Vector((0, -30, 0)), M_ + Vector(b) + Vector((0, -30, 0)), noirp)
 lampe('m_l1', 'AREA', M_ + Vector((-3, -9, 10)), 900, CHAUD, M_ + Vector((-1, 0, 0)), 5); lampe('m_l2', 'AREA', M_ + Vector((14, -10, 2)), 160, VERT, M_ + Vector((5, 0, 0)), 4)
+# ================================================================ NOUVELLES FINS : ordinateur, banquette, directeur, petit matin
+def V3(b): return lambda x, y, z: b + Vector((x, y, z))
+# --- le bureau du prof : ordinateur en panne puis repare
+ECR2 = panneau('ecran2', cc + nn * .014, lar * .985, hau * .98, nn, image('ecr2', 'ecran_ok', emi=1.6, rug=.15)); orange = W('fil_o', (.75, .22, .02), rug=.4)
+boite('c_multi', (16.12, 6.25, .96), (16.30, 7.15, 1.05), blancp, .03); [cyl('c_trous', (16.21, y, 1.045), (16.21, y, 1.056), .055, noirp, 20) for y in (6.42, 6.66, 6.90)]
+[cable('c_fil', [(16.21, 7.14, 1.0), (16.2 + d, 7.34, 1.03 + abs(d)), (16.2 + d * 3, 7.5, 1.05 + d)], .012, m) for d, m in ((-.03, orange), (0, W('fil_b', (.05, .12, .5), rug=.4)), (.03, W('fil_v', (.35, .5, .05), rug=.4)))]
+cable('c_multic', [(16.21, 6.26, 1.0), (16.3, 6.0, .99), (16.5, 5.6, .985), (16.72, 5.4, .97), (16.76, 5.35, .3)], .03, blancp); panneau('c_dang', (16.47, 6.70, .972), .62, .266, (0, 0, 1), image('dangc', 'danger'), haut=(-1, 0, 0), roul=.08)
+def tour(c, s, m=None, r=0):
+    """unite centrale, facade vers +x local"""
+    e = O.new('tour', None); sc.collection.objects.link(e); m = m or W('tourm', (.34, .33, .30), rug=.5); P = [boite('to', (-1, -.42, 0), (1, .42, 2.05), m, .05), boite('to', (.98, -.38, .04), (1.05, .38, 2.01), W('tourf', (.44, .42, .37), rug=.45), .04), boite('to', (1.04, -.31, 1.66), (1.08, .31, 1.86), gris, .015), boite('to', (1.04, -.31, 1.36), (1.08, .31, 1.56), gris, .015), cyl('to', (1.04, 0, .98), (1.10, 0, .98), .11, acier), boite('to', (1.04, .17, .92), (1.07, .27, 1.0), W('ledt', (.1, 1, .25), emi=9))] + [boite('to', (1.04, -.28, .22 + i * .09), (1.07, .28, .26 + i * .09), noirp) for i in range(5)] + [boite('to', (-.9 + i * .16, .415, .5), (-.82 + i * .16, .43, 1.4), noirp) for i in range(6)]
+    for p in P: p.parent = e
+    e.location = c; e.scale = (s,) * 3; e.rotation_euler = (0, 0, r); return P
+def souris(c, s, r=0, fil=None):
+    e = O.new('souris', None); sc.collection.objects.link(e); o = boite('so', (-.32, -.2, 0), (.32, .2, .2), W('sourism', (.52, .52, .50), rug=.35), .1); P = [o, boite('so', (-.30, -.008, .185), (-.02, .008, .205), noirp), cyl('so', (-.17, -.03, .185), (-.17, .03, .185), .045, noirp, 20)]
+    if fil: P.append(cable('so', fil, .018, noirp))
+    for p in P: p.parent = e
+    e.location = c; e.scale = (s,) * 3; e.rotation_euler = (0, 0, r); return P
+REP = tour((14.98, 6.18, .96), .47, r=.05) + souris((15.8, 7.72, .96), .42, .1, [(-.3, 0, .1), (-.8, .1, .03), (-1.5, -.3, .03), (-2.3, -.9, .03)]) + [cable('c_brc', [(14.6, 6.2, 1.2), (14.55, 6.6, 1.0), (15.0, 6.62, .98), (15.95, 6.05, .98), (16.21, 6.42, 1.2)], .03, noirp), cyl('c_brf', (16.21, 6.42, 1.05), (16.21, 6.42, 1.2), .06, noirp, 20, .045), ECR2]
+def ordi(e): cache(*REP, v=not e)
+ordi(False)
+# --- salle des profs : banquette avec coussin et plaid, carton du materiel informatique
+plaid = W('plaid', (.24, .03, .035), (.34, .06, .05), 1.2, .95, relief=.5); boite('p_matel', (133.6, -481.5, 7.0), (139.1, -453.5, 8.3), W('matelas', (.05, .10, .14), (.08, .15, .19), .8, .9, relief=.3), .45)
+o = boite('p_couss', (134.0, -480.8, 8.2), (138.8, -475.2, 10.2), W('coussin', (.62, .58, .48), (.72, .68, .58), 1, .95, relief=.3), .9); o.rotation_euler = (.12, 0, .06); boite('p_plaid', (133.2, -466, 8.2), (139.5, -455, 8.8), plaid, .25); boite('p_plaid', (139.0, -466, 3.2), (139.5, -455, 8.6), plaid, .2)
+for i in range(12): cable('p_fr', [(139.3, -465.6 + i * .93, 3.3), (139.4, -465.5 + i * .93, 2.5)], .09, plaid)
+CART = W('carton', (.36, .23, .12), (.44, .30, .17), 1.2, .92, relief=.2)
+def carton(b, s, ouvert):
+    q = lambda x, y, z: b + Vector((x, y, z)) * s; ep = .04
+    P = [boite('ca', q(-1.4, -1, 0), q(1.4, 1, ep), CART), boite('ca', q(-1.4, -1, 0), q(1.4, -1 + ep, 1.5), CART), boite('ca', q(-1.4, 1 - ep, 0), q(1.4, 1, 1.5), CART), boite('ca', q(-1.4, -1, 0), q(-1.4 + ep, 1, 1.5), CART), boite('ca', q(1.4 - ep, -1, 0), q(1.4, 1, 1.5), CART)]
+    if ouvert: o = boite('ca', q(-1.4, -.42, -.02), q(1.4, .42, .02), CART); o.location = q(0, 1.30, 1.66); o.rotation_euler = (.45, 0, 0); P.append(o); o = boite('ca', q(-.42, -1, -.02), q(.42, 1, .02), CART); o.location = q(1.72, 0, 1.30); o.rotation_euler = (0, .55, 0); P.append(o)
+    else: P += [boite('ca', q(-1.4, -1, 1.5), q(1.4, -.02, 1.54), CART), boite('ca', q(-1.4, .02, 1.5), q(1.4, 1, 1.54), CART), boite('ca', q(-1.42, -.12, 1.535), q(1.42, .12, 1.55), W('adhesif', (.50, .40, .22), rug=.3))]
+    return P
+boite('p_neon', (139, -462, 37.3), (157, -459.5, 37.95), neonoff, .1); boite('p_neonb', (138.5, -462.4, 37.8), (157.5, -459.1, 38.0), blancp, .05); cb_ = Vector((150.5, -463.5, 1.0)); CAF = carton(cb_, 3.6, False) + [panneau('ca_et', cb_ + Vector((1.41, 0, .8)) * 3.6, 5.2, 2.6, (1, 0, 0), image('etiq', 'carton', rug=.8))]; CAP = [o.location.copy() for o in CAF]
+def sorti(e):   # le carton : range sous la table de la cafetiere, ou sorti devant la banquette
+    for o, p in zip(CAF, CAP): o.location = p + (Vector() if e else Vector((170.6, -481.1, 1.0)) - cb_)
+# --- gros plan du carton
+H_ = plateau(3000); h3 = V3(H_); boite('ha_sol', h3(-14, -12, -.2), h3(14, 12, 0), carrelage('ha_c', (.20, .12, .07), (.28, .17, .10), (.08, .05, .03), 5.5, .3)); carton(H_, 2.0, True); panneau('ha_et', h3(0, -2.02, 1.45), 3.6, 1.8, (0, -1, 0), image('etiq2', 'carton', rug=.8))
+TOURC = tour(h3(-.35, .35, .1), 1.42, r=-math.pi / 2 + .12); [cable('ha_f', [h3(1.2 + i * .25, .9, .2), h3(1.6, -.4 + i * .3, .5 + i * .1), h3(2.2, .8 - i * .5, .25)], .05, m) for i, m in enumerate((gris, noirp, orange))]; boite('ha_cl', h3(1.0, -1.5, .1), h3(2.4, -.9, 1.8), gris, .04, (.1, .25, 0))
+lampe('ha_l1', 'AREA', h3(-5, -6, 9), 900, CHAUD, h3(0, 0, 1), 2.5); lampe('ha_l2', 'AREA', h3(7, 2, 7), 140, BLEU, h3(0, 0, 1), 3)
+# --- l'interieur du frigo
+I_ = plateau(3100); i3 = V3(I_); fb = W('frigoi', (.62, .66, .68), rug=.35); verre = W('verrefr', (.55, .72, .74), rug=.08); verre.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = .7
+for a, b in (((-5, 3, -4), (5, 3.3, 5)), ((-5.3, -3, -4), (-5, 3.3, 5)), ((5, -3, -4), (5.3, 3.3, 5)), ((-5.3, -3, 5), (5.3, 3.3, 5.3)), ((-5.3, -3, -4.3), (5.3, 3.3, -4))): boite('fr_p', i3(*a), i3(*b), fb, .06)
+for z in (-1.6, 1.7): boite('fr_e', i3(-5, -2.2, z - .08), i3(5, 3, z), verre, .02); boite('fr_b', i3(-5, -2.3, z - .14), i3(5, -2.15, z + .06), blancp, .03)
+boite('fr_lu', i3(-1.4, 2.7, 4.5), i3(1.4, 3, 4.9), W('frled', (.85, .95, 1), emi=9), .05); lampe('fr_l1', 'AREA', i3(0, .6, 4.8), 330, (.85, .94, 1), i3(0, 0, -4), 3); lampe('fr_l2', 'AREA', i3(0, -6, 2.4), 110, (.85, .94, 1), i3(0, 2, 0), 3); lampe('fr_l3', 'AREA', i3(-4, -9, 3), 90, CHAUD, i3(0, 0, 0), 3)
+for i, c in enumerate(((.75, .1, .12), (.1, .35, .7), (.75, .55, .1), (.2, .5, .2))): cyl('fr_y', i3(-4.1 + i * 1.05, .8 + .3 * (i % 2), 1.7), i3(-4.1 + i * 1.05, .8 + .3 * (i % 2), 2.75), .36, blancp, 32, .45); cyl('fr_y', i3(-4.1 + i * 1.05, .8 + .3 * (i % 2), 2.75), i3(-4.1 + i * 1.05, .8 + .3 * (i % 2), 2.79), .47, W(f'yao{i}', c, rug=.3, met=.4), 32)
+boite('fr_l', i3(2.2, .6, 1.7), i3(3.5, 1.9, 4.2), blancp, .05); prisme('fr_lt', [(2.2, 4.2), (3.5, 4.2), (2.85, 4.8)], .6, 1.9, blancp) if 'prisme' in globals() else None; boite('fr_lb', i3(2.18, .58, 2.4), i3(3.52, .62, 3.4), W('lait', (.08, .25, .6), rug=.4)); texte('fr_lx', 'LAIT', i3(2.85, .55, 2.9), .5, (0, -1, 0), blancp)
+boite('fr_bo', i3(1.8, -.4, -1.6), i3(4.3, 1.6, -.5), W('boitepl', (.10, .30, .34), rug=.3), .14); boite('fr_bc', i3(1.7, -.5, -.55), i3(4.4, 1.7, -.38), blancp, .06); panneau('fr_pt', i3(3.05, -.43, -1.05), 1.7, .75, (0, -1, 0), image('repas', 'repas', rug=.9), roul=.04)
+cyl('fr_as', i3(-1.9, .2, -1.6), i3(-1.9, .2, -1.48), 1.5, blancp, 48, 1.75); [cyl('fr_c', i3(-4 + i * 1.3, .8, -3.4), i3(-3.3 + i * 1.3, -.6 + .2 * i, -3.4), .38, W('caro', (.8, .26, .04), rug=.5), 24, .12) for i in range(4)]; cyl('fr_sal', i3(3, .6, -3.1), i3(3, .6, -3.05), .01, blancp); ballon_s = None
+MOUS = souris(i3(-1.9, .1, -1.47), 2.1, 2.2, [(-.3, 0, .1), (-.55, .25, .02), (-.2, .48, .02), (.45, .42, .02), (.62, -.1, .02), (.35, -.48, .0), (-.3, -.42, .0)])
+# --- le casier
+J_ = plateau(3200); j3 = V3(J_); cas = W('casi', (.07, .20, .26), rug=.4, met=.3); casd = W('casd', (.05, .13, .17), rug=.5, met=.3)
+for a, b, m in (((-3, 3, -5.5), (3, 3.2, 5.5), casd), ((-3.2, -1.5, -5.5), (-3, 3.2, 5.5), cas), ((3, -1.5, -5.5), (3.2, 3.2, 5.5), cas), ((-3.2, -1.5, 5.3), (3.2, 3.2, 5.5), cas), ((-3.2, -1.5, -5.5), (3.2, 3.2, -5.3), cas), ((-3, -1.2, 2.2), (3, 3, 2.35), cas), ((-9.5, -1.7, -8), (-3.25, 3, 9), cas), ((-9.7, -1.72, -8), (-9.5, 3, 9), noirp), ((3.3, -7.4, -5.5), (3.5, -1.5, 5.5), cas)): boite('js', j3(*a), j3(*b), m, .04)
+for i in range(3): boite('js_f', j3(3.27, -5.6, 3.4 + i * .5), j3(3.31, -3.2, 3.6 + i * .5), noirp)
+for i, (c, h) in enumerate((((.32, .04, .03), 2.3), ((.03, .13, .28), 2.6), ((.05, .22, .10), 2.1), ((.5, .35, .05), 2.4))): boite('js_l', j3(-2.8 + i * .55, .2, 2.35), j3(-2.35 + i * .55, 2.6, 2.35 + h), W(f'jl{i}', c, rug=.5), .04)
+cyl('js_cr', j3(.6, 2.9, 1.5), j3(.6, 2.0, 1.55), .07, acier, 16); boite('js_t', j3(-2.7, .4, -5.3), j3(-.3, 2.4, -4.5), blancp, .25); boite('js_t', j3(-2.5, .2, -5.3), j3(-.5, 2.2, -5.15), rouge, .05); boite('js_t', j3(-2.5, -.4, -5.2), j3(-1.5, 1.4, -4.2), W('basket', (.55, .55, .52), rug=.7), .3); panneau('js_p', j3(-1.6, 2.97, -.6), 1.7, 2.4, (0, -1, 0), image('jsp', 'affiche1'), roul=.06)
+CABL = []
+for i in range(6): a = i * .5; pts = [j3(.6 + (.95 + .07 * math.sin(i * 2.1)) * math.sin(t) * (1 + .05 * i), 1.95 - i * .13, .15 + 1.55 * math.cos(t) - .1 * i) for t in [a * .1 + k * math.pi / 6 for k in range(13)]]; CABL.append(cable('cbl', pts, .10, noirp))
+CABL += [cable('cbl', [j3(1.3, 1.2, -1.4), j3(1.6, .9, -2.3), j3(1.2, .8, -3.0)], .10, noirp), cyl('cbl', j3(1.2, .8, -2.9), j3(1.12, .75, -3.7), .24, noirp, 24, .30), cable('cbl', [j3(-.1, 1.2, -1.3), j3(-.3, .8, -2.2), j3(0, .7, -2.7)], .10, noirp), boite('cbl', j3(-.28, .45, -3.5), j3(.30, .95, -2.6), noirp, .08)]
+lampe('js_l1', 'AREA', j3(-3, -9, 7), 700, (.72, .86, 1), j3(0, 1, 0), 3); lampe('js_l2', 'POINT', j3(2, -4, -4), 60, VERT, taille=.8); lampe('js_l3', 'POINT', j3(1.6, -.2, 1.3), 45, (.85, .92, 1), taille=.4)
+# casier entrouvert, dans le couloir
+boite('casier_o', (100.9, 8.9, .5), (101.15, 11.4, 15.3), D.materials['R_cas1'], .08); cable('casier_c', [(99.8, 11.3, 3.4), (99.6, 10.3, 2.2), (100.1, 9.6, 1.0), (98.6, 9.0, .55), (97.2, 9.6, .55)], .13, noirp)
+# --- le directeur : manteau, echarpe, lunettes, lampe torche.  1 unite = 1,80 m
+mant = W('manteau', (.030, .032, .042), (.052, .055, .07), 3, .85); peau = W('peau', (.42, .25, .17), rug=.55); chev = W('cheveux', (.13, .125, .12), rug=.8); pant = W('pantalon', (.018, .018, .024), rug=.8)
+def directeur(c, s, r, pas=0, feu=True):
+    e = O.new('directeur', None); sc.collection.objects.link(e); P = []; B = lambda *a, **k: P.append(boite('di', *a, **k)); C = lambda *a, **k: P.append(cyl('di', *a, **k))
+    def bras(a, b, d, m, r1, r2): C(a, b, r1, m, 20, (r1 + r2) / 2); C(b, d, (r1 + r2) / 2, m, 20, r2); P.append(boule(b, (r1 + r2) / 2, m)); P.append(boule(a, r1, m))
+    def boule(p, r, m, e=(1, 1, 1)):
+        me = D.meshes.new('di'); q = bmesh.new(); bmesh.ops.create_uvsphere(q, u_segments=28, v_segments=18, radius=r); q.to_mesh(me); q.free(); o = lie(O.new('di', me), m); o.location = p; o.scale = e
+        for f in me.polygons: f.use_smooth = True
+        return o
+    for y, k in ((-.05, pas), (.05, -pas)): bras((0, y, .47), (.035 + .06 * abs(k) + k * .06, y, .25), (k * .13, y, .05), pant, .052, .036); P.append(boule((k * .13 + .035, y, .025), .04, noirp, (1.7, .85, .65)))
+    C((0, 0, .34), (0, 0, .62), .128, mant, 40, .098); C((0, 0, .62), (0, 0, .80), .098, mant, 40, .112); P.append(boule((0, 0, .80), .112, mant, (.85, 1.12, .42)))
+    P[-2].scale = P[-3].scale = (.78, 1.12, 1); C((0, 0, .80), (0, 0, .87), .038, peau); C((0, 0, .815), (.004, 0, .862), .062, W('echarpe', (.28, .03, .035), (.36, .06, .05), 14, .95), 30, .054); B((.082, .012, .60), (.106, .058, .84), D.materials['R_echarpe'], .008)
+    P.append(boule((.008, 0, .928), .064, peau, (1, .86, 1.16))); P.append(boule((-.012, 0, .946), .067, chev, (.98, .95, 1.02))); P.append(boule((.070, 0, .918), .010, peau, (1.1, .8, 1.3))); [P.append(boule((.062, y, .899), .015, chev, (.6, 1.25, .5))) for y in (-.012, .012)]; [P.append(boule((.004, y, .925), .014, peau, (.9, .5, 1.4))) for y in (-.058, .058)]; [B((.050, y - .012, .9615), (.063, y + .012, .9655), chev, .0015) for y in (-.026, .026)]
+    for y in (-.025, .025): bpy.ops.mesh.primitive_torus_add(location=(.074, y, .938), major_radius=.0175, minor_radius=.0022, rotation=(0, math.pi / 2, 0)); P.append(lie2(noirp)); P.append(boule((.058, y, .938), .0075, noirp))
+    B((.072, -.008, .937), (.076, .008, .940), noirp)
+    for z in (.70, .60, .50): P.append(boule((.098, -.012, z), .007, laiton))
+    bras((0, -.125, .785), (-.01 - .05 * pas, -.155, .63), (.03 - .09 * pas, -.15, .49), mant, .040, .030); P.append(boule((.034 - .1 * pas, -.15, .465), .026, peau, (1, .7, 1.3)))
+    bras((0, .125, .785), (.01, .16, .64), (.13, .125, .60), mant, .040, .030); P.append(boule((.155, .12, .60), .026, peau, (1.2, .9, .9))); C((.14, .12, .605), (.235, .105, .60), .013, noirp, 20, .013); C((.235, .105, .60), (.262, .101, .599), .014, noirp, 24, .022); C((.2621, .101, .599), (.2635, .1008, .599), .019, W('torche', (1, .92, .75), emi=45) if feu else gris, 24)
+    for p in P: p.parent = e
+    e.location = c; e.scale = (s,) * 3; e.rotation_euler = (0, 0, r); return P
+def lie2(m): o = bpy.context.object; o.data.materials.append(m); return o
+def eclaire(c, s, r, vers, W_): d = Vector((math.cos(r) * .27 - math.sin(r) * .1, math.sin(r) * .27 + math.cos(r) * .1, .6)) * s; return lampe('di_t', 'SPOT', Vector(c) + d, W_, (1, .90, .70), vers, .15, 48, .5)
+KS = 16.5; KD = {}   # le couloir : la meme personne a plusieurs distances (2 poses alternees), pour l'animation
+for i, (x, y) in enumerate(((150, -9), (141, -10), (132, -10), (123, -11), (114, -11), (105, -12), (96, -12.5), (72, -10.5))):
+    ps = 0 if i == 7 else (.9 if i % 2 else -.9); c = (x, y, .2); KD[i] = directeur(c, KS, math.pi - (.06 if i == 7 else 0), ps) + [eclaire(c, KS, math.pi, (x - 34, y - 3, 0) if i < 7 else (x - 22, y - 13, 0), 26000 if i < 7 else 15000)]
+KL = lampe('di_f', 'AREA', (54, 2, 24), 1900, (.80, .88, 1), (72, -10.5, 11), 6)
+def qui(i): cache(*[o for k, P in KD.items() for o in P], KL); cache(*(KD[i] if i is not None else []), *([KL] if i == 7 else []), v=False)
+qui(None)
+# la porte de la classe, ouverte sur le directeur
+DP = directeur((PX + 1.5, -10.5, -.72), 5.0, math.pi / 2, 0, False) + [panneau('di_j', (PX + 1.45, -10.94, 2.3), 2.9, 6.05, (0, 1, 0), W('jourp', (.42, .56, .80), emi=.32)), lampe('di_a', 'AREA', (PX + 1.45, -10.7, 3.4), 60, (.85, .90, 1), (PX + 1.0, 0, 0), 2.6), lampe('di_b', 'AREA', (PX - 1.5, -5.5, 6), 90, (1, .86, .70), (PX + 1.5, -10.5, 2.5), 2)]; bt = boite('di_p', (0, -.12, 0), (2.9, .12, 6.02), D.materials['R_portecl'], .02); bt.location = (PX + 3.0, -9.55, 2.29); bt.rotation_euler = (0, 0, 1.45); DP.append(bt)
+PORTE = [O[n] for n in ('porte', 'c_hublot', 'poignee1', 'poignee', 'c_plaq', 'c_trou')]
+def entre(e): cache(*PORTE, v=e); cache(*DP, v=not e)
+entre(False)
+# --- le petit matin
+def ciel(jour):
+    e = rp.color_ramp.elements; N_ = ((.030, .042, .075), (.015, .024, .052), (.004, .007, .019)); J__ = ((1.0, .50, .22), (.62, .44, .42), (.16, .26, .46))
+    for k in range(3): e[k].color = (*(J__ if jour else N_)[k], 1)
+    ad.inputs[0].default_value = 0 if jour else 1; bg.inputs[1].default_value = 1.15 if jour else .9; SOLEIL.data.color = (1, .62, .36) if jour else BLEU; cache(*LUNED, v=bool(jour))
+MATIN = ('aube', 'salle_matin', 'banquette_jour', 'porte_dir'); JP = lampe('p_jour', 'AREA', (190, -440, 28), 26000, (1, .88, .74), (140, -470, 6), 14); cache(JP)
+
 def montre(n): cache(*TAB.values()); cache(TAB[n], v=False); cache(*PHOTO, v=n not in ('charge', 'credits'))
 coin = lambda x0, y0, x1, y1: [tuple(M_ + Vector((x0 / 120 - 10, -.02, 5.3 - y0 / 120))), tuple(M_ + Vector((x1 / 120 - 10, -.02, 5.3 - y1 / 120)))]
 
@@ -481,7 +581,7 @@ v = Vector; Z = {}
 def Vue(n, loc, cible, f, zones={}, avant=None, sun=((-.2, -.75, -.6), 1.1), expo=0, dof=None): Z[n] = (loc, cible, f, zones, avant, sun, expo, dof)
 sal = ((-.25, -.85, -.55), 1.6)
 Vue('bureau', (19.5, 4.4, 4.0), (15.0, 5.6, 1.0), 27, {'suite': [(-20, -11, 0), (0, 10, 6)]}, sun=sal, expo=.35)
-Vue('salle', (19.75, 4.7, 3.35), (0, 2.2, .1), 18, {'porte': ['porte'], 'fenetre': [(4.77, 11.6, 1.6), (13, 11.6, 6.9)], 'telephone': [TEL], 'postit': [PIT], 'sac': SACP, 'horaires': [HOR]}, sun=sal, expo=.85)
+Vue('salle', (19.75, 4.7, 3.35), (0, 2.2, .1), 18, {'porte': ['porte'], 'fenetre': [(4.77, 11.6, 1.6), (13, 11.6, 6.9)], 'telephone': [TEL], 'postit': [PIT], 'sac': SACP, 'horaires': [HOR], 'ecran': [ECR]}, sun=sal, expo=.85)
 Vue('porte', (-1.2, -3.6, 2.4), (-1.75, -11, 2.55), 26, {'poignee': ['porte'], 'horaires': [HOR]}, sun=sal, expo=.85)
 lampe('c_hor', 'AREA', (PX - 1.2, -7.5, 5.4), 26, CHAUD, (PX - 2.1, -11.1, 2.8), 1)
 Vue('horaires', (PX - 1.95, -6.7, 3.0), (PX - 2.1, -11.1, 2.95), 34, sun=sal, expo=.8)
@@ -489,12 +589,14 @@ Vue('postit', PC + nn * 1.25 + Vector((0, 0, .22)) - gd * .1, PC + Vector((0, 0,
 Vue('telephone', (16.72, 5.45, 2.02), (15.68, 5.72, .99), 45, sun=sal, expo=.6, dof=TELE)
 Vue('fenetre', (-9.6, 5.2, 4.2), (-9.3, 40, -3.2), 22, {'saut': [(-15.3, 11.6, 1.6), (-5.2, 11.6, 6.9)]}, sun=sal, expo=.9)
 Vue('chute', (6, 74, 4), (6.5, 88, -30), 20, sun=((-.2, .3, -.9), .5), expo=1.0)
-Vue('couloir', (44, -12, 15), (165, -11.5, 13.5), 21, {'profs': ['Cube.309_Cube.337'], 'cour': ['Object004.001'], 'digicode': [DIGI, 'Cube.309_Cube.001']}, sun=((-.1, .8, -.6), 0), expo=.2)
-prof = dict(sun=((0, 0, -1), 0)); on = lambda e: (lambda: (cache(*C0, v=e), cache(*C1, VOY, *LM, v=not e)))
-Vue('profs_off', (196, -436, 19), (166, -478, 9), 27, {'cafe': ['espresso_machine_Mesh'], 'prise': [MU, *C0[1:]]}, on(False), expo=.3, **prof)
-Vue('profs_on', (196, -436, 19), (166, -478, 9), 27, {'cafe': ['espresso_machine_Mesh'], 'prise': [MU]}, on(True), expo=.3, **prof)
+Vue('couloir', (44, -12, 15), (165, -11.5, 13.5), 21, {'profs': ['Cube.309_Cube.337'], 'cour': ['Object004.001'], 'digicode': [DIGI, 'Cube.309_Cube.001'], 'casier': ['casier', 'casier.005', 'casier_o']}, sun=((-.1, .8, -.6), 0), expo=.2)
+PROFZ = {'frigo': ['p_frigo'], 'carton': ['ca_et', 'ca'], 'banquette': ['p_matel']}; prof = dict(sun=((0, 0, -1), 0)); on = lambda e: (lambda: (cache(*C0, v=e), cache(*C1, VOY, *LM, v=not e)))
+Vue('profs_off', (196, -436, 19), (166, -478, 9), 27, {'cafe': ['espresso_machine_Mesh'], 'prise': [MU, *C0[1:]], **PROFZ}, on(False), expo=.3, **prof)
+Vue('profs_on', (196, -436, 19), (166, -478, 9), 27, {'cafe': ['espresso_machine_Mesh'], 'prise': [MU], **PROFZ}, on(True), expo=.3, **prof)
+for n, e in (('off', False), ('on', True)): q = Z['profs_' + n]; Vue(f'profs_{n}_o', *q[:4], lambda e=e: (on(e)(), sorti(True)), *q[5:])
 Vue('cafe_off', (171.5, -468.5, 14.5), (165.6, -482.5, 8.1), 36, {'tasse': ['objCup']}, on(False), expo=.35, **prof)
 Vue('cafe_on', (171.5, -468.5, 14.5), (165.6, -482.5, 8.1), 36, {'tasse': ['objCup']}, on(True), expo=.35, **prof)
+for n, e in (('off', False), ('on', True)): q = Z['cafe_' + n]; Vue(f'cafe_{n}_o', *q[:4], lambda e=e: (on(e)(), sorti(True)), *q[5:])
 Vue('prise_off', (185.4, -469.5, 7.4), (184.4, -484, 3.5), 34, {'prise': [MU, *C0[1:]]}, on(False), expo=.9, **prof)
 Vue('prise_on', (185.4, -469.5, 7.4), (184.4, -484, 3.5), 34, {'prise': [MU]}, on(True), expo=.9, **prof)
 cour = dict(sun=((.55, .35, -.6), .55))
@@ -510,13 +612,28 @@ Vue('tasse', E_ + v((.3, -2.6, 9.4)), E_ + v((0, -.1, .5)), 48, **nul)
 Vue('passage', G_ + v((0, -17, 4.6)), G_ + v((0, 5, 5.0)), 30, **nul)
 Vue('rue', R_ + v((-4, -33, 6.5)), R_ + v((-4, 20, 9.9)), 21, sun=((-.35, -.8, -.5), .5), expo=.95)
 
+Vue('pc', (19.0, 5.75, 3.15), (15.45, 6.72, 1.24), 35, {'prise': [(15.0, 5.9, .96), (16.4, 8.4, 2.3)]}, sun=sal, expo=.9)
+Vue('pc_on', (19.0, 5.75, 3.15), (15.45, 6.72, 1.24), 35, {'ecran': [ECR2]}, lambda: ordi(True), sun=sal, expo=.9)
+for n, g in (('carton', False), ('carton_vide', True)): Vue(n, h3(1.2, -9.2, 8.4), h3(.1, -.1, 1.1), 40, {'tour': TOURC}, (lambda g=g: cache(*TOURC, v=g)), **nul)
+for n, g in (('frigo', False), ('frigo_vide', True)): Vue(n, i3(-.4, -13.5, 1.6), i3(0, 0, .35), 36, {'souris': MOUS}, (lambda g=g: cache(*MOUS, v=g)), **nul)
+for n, g in (('casier', False), ('casier_vide', True)): Vue(n, j3(-1.6, -13.2, 1.0), j3(.1, 1, -.2), 36, {'cable': CABL}, (lambda g=g: cache(*CABL, v=g)), **nul)
+Vue('banquette', (158, -451, 17), (137.5, -468.5, 7.2), 31, {'lit': ['p_matel', 'p_couss']}, on(False), expo=.75, **prof)
+Vue('banquette_jour', (158, -451, 17), (137.5, -468.5, 7.2), 31, {}, lambda: (on(False)(), cache(JP, v=False)), expo=.75, **prof)
+for n in ('banquette', 'banquette_jour'): q = Z[n]; Vue(n + '_o', *q[:4], lambda f=q[4]: (f(), sorti(True)), *q[5:])
+Vue('plafond_profs', (137.5, -470, 10.4), (147, -455, 34), 20, {}, on(True), expo=.9, **prof)
+for i in range(8): Vue('directeur' if i == 7 else f'dir{i}', (44, -12, 15), (165, -11.5, 13.5), 21, {}, (lambda i=i: qui(i)), sun=((-.1, .8, -.6), 0), expo=.35)
+Vue('porte_dir', (-1.2, -3.6, 2.4), (-1.35, -11, 2.45), 26, {}, lambda: entre(True), sun=((-.25, -.85, -.35), 2.4), expo=.35)
+Vue('salle_matin', (19.75, 4.7, 3.35), (0, 2.2, .1), 18, {}, lambda: ordi(True), sun=((-.45, -.85, -.32), 4.5), expo=.1)
+Vue('salle_nuit', (19.75, 4.7, 3.35), (0, 2.2, .1), 18, {}, lambda: ordi(True), sun=sal, expo=.85)
+Vue('aube', R_ + v((-4, -33, 6.5)), R_ + v((-4, 20, 9.9)), 21, sun=((.55, .75, -.34), 2.6), expo=.1)
+
 for n in TAB: Vue('tableau_' + n, M_ + v((0, -21.8, .1)), M_ + v((0, 0, -.1)), 35, {'jouer': coin(130, 650, 810, 860), 'aide': coin(130, 880, 990, 1005), 'credits': coin(130, 1030, 580, 1150)} if n == 'menu' else {}, (lambda n=n: montre(n)), sun=((.36, .88, -.42), 2.6), expo=.35)
 
 # ================================================================ rendu
 pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices()
 for d in pr.devices: d.use = d.type == 'OPTIX'
 sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'GPU'; c.samples = 48 if BR else 160; c.use_denoising = True; c.sample_clamp_indirect = 4; c.max_bounces = 6; c.caustics_reflective = c.caustics_refractive = False
-sc.render.resolution_x, sc.render.resolution_y = 1920, 1080; sc.render.resolution_percentage = 33 if BR else 100; sc.render.image_settings.file_format = 'PNG'; sc.render.use_persistent_data = False
+sc.render.resolution_x, sc.render.resolution_y = 1920, 1080; sc.render.resolution_percentage = 33 if BR else 100; PC_ = sc.render.resolution_percentage; sc.render.image_settings.file_format = 'PNG'; sc.render.use_persistent_data = False
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; cam = sc.camera; cam.data.clip_start = .02; cam.data.clip_end = 3000; cam.data.sensor_width = 36
 os.makedirs(OUT, exist_ok=True); fj = OUT + '/zones.json'; J = json.load(open(fj)) if os.path.exists(fj) else {}
 CENTRE = {}
@@ -528,12 +645,14 @@ def rend(nom, fichier=None):
     loc, cible, f, zones, avant, sun, expo, dof = Z[nom]; cam.rotation_mode = 'QUATERNION'; cam.location = loc; cam.rotation_quaternion = (v(cible) - v(loc)).to_track_quat('-Z', 'Y'); cam.data.lens = f; cam.data.dof.use_dof = bool(dof)
     if dof: cam.data.dof.focus_object = dof; cam.data.dof.aperture_fstop = 5.6 if nom != 'postit' else 8
     lune(*sun); sc.view_settings.exposure = expo
+    ciel(nom in MATIN); ordi(False); qui(None); entre(False); cache(JP); on(False)(); sorti(False)
     if avant: avant()
     # n'afficher que ce qui est proche de la camera (plateaux separes)
     bpy.context.view_layer.update(); J[nom] = {}
     for k, zs in zones.items():
         P = [w2c(sc, cam, p) for z in zs for p in coins(z)]; P = [p for p in P if p.z > 0]
         x0, x1, y0, y1 = min(p.x for p in P), max(p.x for p in P), 1 - max(p.y for p in P), 1 - min(p.y for p in P); J[nom][k] = [round(max(0, x0), 4), round(max(0, y0), 4), round(min(1, x1), 4), round(min(1, y1), 4)]
+    sc.render.resolution_percentage = 40 if nom[:3] == 'dir' and nom[3:].isdigit() else PC_   # images d'animation
     sc.render.filepath = f'{OUT}/{fichier or nom}.png'; bpy.ops.render.render(write_still=True); print('VUE', nom, J[nom], flush=True)
 for n in Z:
     if QUI and n not in QUI: continue

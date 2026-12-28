@@ -16,7 +16,7 @@ src = lambda n: Image.open(f'{R}/{n}.png').convert('RGB').resize((W, H), Image.L
 def sauve(im, n): im.convert('RGB').save(f'{SC}/{n}.jpg', quality=91, subsampling=0)
 
 # ---------------------------------------------------------------- vues 3D
-VUES = 'bureau salle porte horaires postit telephone fenetre couloir profs_off profs_on cafe_off cafe_on prise_off prise_on cour cour_vide gants gants_vide cloture cartable cartable_vide digicode tasse rue'.split()
+VUES = 'bureau salle porte horaires postit telephone fenetre couloir profs_off profs_on cafe_off cafe_on prise_off prise_on cour cour_vide gants gants_vide cloture cartable cartable_vide digicode tasse rue pc pc_on carton carton_vide frigo frigo_vide casier casier_vide banquette directeur porte_dir profs_off_o profs_on_o cafe_off_o cafe_on_o banquette_o'.split()
 def vue(n): sauve(etalonne(src(n)), n)
 def vues():
     with Pool(4) as q: q.map(vue, [n for n in VUES if os.path.exists(f'{R}/{n}.png')])
@@ -106,6 +106,47 @@ def morts():
     c = etalonne(src('chute'), grain=0); fr = [etalonne(src('fenetre'), grain=0).resize(s, Image.LANCZOS)]
     for i in range(7): e = 1.45 + i * i * .12; g = c.resize((round(960 * e), round(540 * e)), Image.BILINEAR).rotate(i * 7, Image.BILINEAR); x, y = (g.width - 960) // 2, (g.height - 540) // 2; g = g.crop((x, y, x + 960, y + 540)); fr.append(Image.blend(g, g.filter(ImageFilter.BoxBlur(2 + i * 2)), .6))
     noir = Image.new('RGB', s, (6, 6, 9)); d = ImageDraw.Draw(noir); d.text((480, 240), 'SPLATCH', font=F('impact', 110), fill=(150, 20, 24), anchor='mm'); fr.append(noir); sauve(noir.resize((W, H), Image.LANCZOS), 'mort_chute'); gif('chute', [i.resize(LG, Image.LANCZOS) for i in fr], [350] + [100] * 7 + [900], 128)
+# ---------------------------------------------------------------- les fins de la version longue : nuit au college, directeur
+def paupieres(im, o):
+    """o = 1 yeux ouverts, 0 yeux fermes"""
+    w, h = im.size; m = Image.new('L', (w, h), 0); a = h * .62 * o
+    if o > 0: ImageDraw.Draw(m).ellipse((-w * .25, h / 2 - a, w * 1.25, h / 2 + a), fill=255); m = m.filter(ImageFilter.GaussianBlur(14)) if o < 1 else Image.new('L', (w, h), 255)
+    return Image.composite(im, Image.new('RGB', (w, h), (4, 3, 5)), m)
+def titre(fond, grand, petit, c, n, coul=(244, 236, 210)):
+    f = fond.filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * c)); d = ImageDraw.Draw(f); d.text((W / 2, 370), grand, font=F('impact', 230 if len(grand) < 6 else 170), fill=coul, anchor='mm'); d.text((W / 2, 560), petit, font=F('segoeprb', 64), fill=(226, 222, 212), anchor='mm'); sauve(f, n)
+def horloge(im, t, c=(255, 214, 140)):
+    im = im.copy(); d = ImageDraw.Draw(im); d.text((im.width / 2, im.height * .5), t, font=F('consolab', im.height // 5), fill=c, anchor='mm', stroke_width=3, stroke_fill=(10, 8, 6)); return im
+def fins():
+    E = lambda s: etalonne(src(s), grain=0); P = lambda i: i.resize(LG, Image.LANCZOS)
+    pl = E('plafond_profs').point(lambda v: min(255, int(v * 1.25))); ba, jo, sa, ma, au = E('banquette'), E('banquette_jour'), E('salle'), E('salle_matin'), E('aube')
+    gif('dodo', [paupieres(P(pl), o) for o in (1, 1, .55, .9, .35, .6, .12, 0)], [700, 500, 260, 420, 300, 420, 500, 1100], 96)
+    gif('nuit_blanche', [horloge(paupieres(P(pl), o), t) for t, o in (('23:58', 1), ('00:47', 1), ('01:36', .5), ('01:37', 1), ('02:58', 1), ('04:12', .6), ('04:13', 1), ('05:31', 1), ('06:45', 1))], [700] * 8 + [1300], 96)
+    titre(jo, 'MAUVAISE FIN', 'Endormi au collège', .5, 'fin_dodo', (214, 70, 60)); titre(E('banquette_jour_o'), 'MAUVAISE FIN', 'Endormi au collège', .5, 'fin_dodo_o', (214, 70, 60)); titre(pl, 'MAUVAISE FIN', 'Une nuit blanche au collège', .8, 'fin_cafe', (214, 70, 60)); titre(au, 'FIN', '06h45 : ramené par le directeur', .62, 'fin_directeur'); titre(ma, 'FIN', '06h45 : sauvé par un message', .62, 'fin_message')
+    gif('directeur_vient', [P(E('couloir'))] + [P(E(f'dir{i}')) for i in range(7)], [900] + [330] * 7, 128)
+    fr = []
+    for i, t in enumerate(('23:55', '01:10', '02:30', '03:50', '05:05', '06:00', '06:30', '06:45')): q = max(0, (i - 3) / 4); fr.append(horloge(P(Image.blend(sa_on(E), ma, q)), t))
+    gif('attente', fr, [700] * 7 + [1300], 128)
+    f = P(E('pc')); z = json.load(open(R + '/zones.json'))['pc']['prise']; cx, cy = .55 * LG[0], .74 * LG[1]; L = [f]
+    for i in range(6):
+        b = f.point(lambda v: int(v * .55)) if i % 2 else ImageChops.invert(f).convert('L').convert('RGB').point(lambda v: int(v * .8)); g = Image.new('RGB', LG); d = ImageDraw.Draw(g)
+        for k in range(9): a = random.uniform(0, 6.28); eclair(d, (cx, cy), (cx + math.cos(a) * random.uniform(160, 500), cy + math.sin(a) * random.uniform(100, 340)), 9, random.choice((3, 5, 7)), (120, 170, 255))
+        L.append(ImageChops.screen(b, ImageChops.screen(g.filter(ImageFilter.GaussianBlur(8)).point(lambda v: min(255, int(v * 1.6))), g)))
+    L.append(Image.open(f'{SC}/mort_prise.jpg').convert('RGB').resize(LG, Image.LANCZOS)); gif('electrocution_pc', L, [350] + [90] * 6 + [900], 128)
+def sa_on(E):   # la salle de nuit, avec l'ordinateur allume
+    return E('salle_matin').point(lambda v: int(v * .28)) if not os.path.exists(f'{R}/salle_nuit.png') else E('salle_nuit')
+def courrier():
+    im = Image.new('RGB', (W, H), (226, 231, 238)); d = ImageDraw.Draw(im); d.rectangle((0, 0, W, 92), fill=(36, 92, 150)); d.text((48, 46), 'Messagerie du collège', font=F('arialbd', 46), fill='white', anchor='lm'); d.text((W - 48, 46), 'vendredi 23:52', font=F('arial', 38), fill=(214, 228, 244), anchor='rm')
+    d.rectangle((0, 92, 400, H), fill=(206, 214, 226))
+    for i, t in enumerate(('Boîte de réception', 'Envoyés', 'Brouillons', 'Corbeille')): d.text((48, 160 + i * 74), t, font=F('arialbd' if i == 0 else 'arial', 36), fill=(50, 66, 92), anchor='lm')
+    d.rounded_rectangle((440, 132, W - 40, 830), 16, fill='white'); g = (120, 130, 146); n = (30, 38, 54)
+    for y, a, b in ((180, 'À :', 'M. le Directeur   (en ligne sur son ordinateur)'), (250, 'Objet :', 'ENFERMÉ AU COLLÈGE !!!')): d.text((480, y), a, font=F('arial', 38), fill=g, anchor='lm'); d.text((640, y), b, font=F('arialbd', 38), fill=n, anchor='lm'); d.line((470, y + 36, W - 70, y + 36), fill=(218, 224, 232), width=3)
+    for i, t in enumerate(('Bonjour Monsieur,', '', "Je me suis endormi en classe et tout le monde est parti.", "Je suis enfermé dans le collège, salle B12.", "Mon téléphone n'a plus de batterie. Venez vite, s'il vous plaît !", '', "PS : désolé pour l'ordinateur, je l'ai un peu bricolé.")): d.text((480, 340 + i * 64), t, font=F('arial', 42), fill=n, anchor='lm')
+    d.rounded_rectangle((1380, 870, 1860, 1000), 20, fill=(40, 140, 80)); d.text((1620, 935), 'ENVOYER', font=F('arialbd', 60), fill='white', anchor='mm'); a = np.asarray(im, np.float32) * .86; a[::3] *= .95; sauve(etalonne(Image.fromarray(a.astype('uint8')), .02, 1), 'courrier')
+def horloges(n=60):
+    """image invisible qui fait un tour en 30 s (29,4 s + le temps de recharger la scene) : c'est l'horloge du jeu (voir construire.py)"""
+    im = [Image.new('P', (8, 8), 0) for _ in range(n)]
+    for i, x in enumerate(im): x.putpalette([0, 0, 0, 1, 1, 1] + [0] * 762); x.putpixel((i % 8, i // 8), 1)
+    im[0].save(f'{SC}/horloge.gif', save_all=True, append_images=im[1:], duration=29400 // n, loop=0, disposal=2, transparency=0, optimize=False)
 def menus():
     for n in ('menu', 'aide', 'credits'): sauve(etalonne(src('tableau_' + n)), n)
     os.makedirs(JEU + '/UI', exist_ok=True); etalonne(src('tableau_charge'), grain=0).save(JEU + '/UI/TitleLoading.png', optimize=True)
@@ -128,4 +169,4 @@ def sons():
     for d in (0, .52): k = int(d * sr); m = np.arange(len(t) - k) / sr; pas[k:] += np.sin(2 * np.pi * 85 * m) * np.exp(-m * 38) + bruit(len(m), 200, 1800) * 14 * np.exp(-m * 55)
     wav('pas', pas, .5)
 if __name__ == '__main__':
-    for f in SEUL or 'vues cadenas sac marches morts fleche sons menus'.split(): globals()[f](); print(f, 'ok', flush=True)
+    for f in SEUL or 'vues cadenas sac marches morts fleche sons menus fins courrier horloges'.split(): globals()[f](); print(f, 'ok', flush=True)

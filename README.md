@@ -66,6 +66,10 @@ python verifier.py ../../jeu
 
 `verifier.py` explore toutes les situations possibles et signale les fichiers manquants et les impasses.
 
+Le jeu a huit fins : quatre évasions par le digicode, deux arrivées du directeur à 06h45 et deux mauvaises fins en salle des profs.
+
+Le directeur vient dans le couloir au bout d'environ 45 minutes de jeu (entre 40 et 50 selon le parcours). Le moteur n'a pas de minuterie : une image invisible (`jeu/Scenes/horloge.gif`) fait un tour en 30 secondes, et chaque tour ajoute un événement (`m1` à `m90`, puis `tard`). Pour changer ce délai, modifier `TOURS` et `RAPIDE` à la fin de `construire.py`, ainsi que les nombres de tours attendus dans `verifier.py`. C'est aussi pour cela que `Game.segment` contient beaucoup de transitions et des scènes en double (`salle_b`, `couloir_b`...).
+
 Pour refaire les images (Blender 5, Python avec Pillow et NumPy), avec `RENDUS` un dossier temporaire :
 
 ```

@@ -1,5 +1,5 @@
 """Controle le jeu sans le lancer : fichiers, zones, et exploration de tous les etats possibles.  python verifier.py JEU"""
-import sys, json, os, collections, glob
+import sys, json, os, collections, glob, re, itertools
 J = sys.argv[1]; t = open(J + '/Game.segment', encoding='utf8', newline='').read(); err = []
 if '\r' in t: err.append('fins de ligne CRLF : le moteur ne pourra pas lire le fichier')
 json.loads(t); p = json.loads(t[80:-68]); S = {s['Path']: s for s in p['Scenes']}; nom = lambda s: S[s]['Metadata']['Label']; par = {}
@@ -9,7 +9,7 @@ for s in S.values():
     for l in ('ClickAreas', 'Objects', 'Gifs', 'TextAreas'):
         for e in s[l]:
             par[e['Path']] = s['Path']; vus |= {e.get('Image', ''), e['Sound']['Path']}; x, y = e['Pos']; w, h = e['Size'][0], e['Size'][1] * 16 / 9
-            if not (0 <= x < x + w <= 1.001 and 0 <= y < y + h <= 1.001 and w > .02 and h > .02): err.append(f"zone hors image ou trop petite : {e['Path']} {x:.3f} {y:.3f} {w:.3f} {h:.3f}")
+            if e.get('Image') != 'Scenes/horloge.gif' and not (0 <= x < x + w <= 1.001 and 0 <= y < y + h <= 1.001 and w > .02 and h > .02): err.append(f"zone hors image ou trop petite : {e['Path']} {x:.3f} {y:.3f} {w:.3f} {h:.3f}")
 vus |= {q['Sound']['Path'] for q in p['Transitions']}; vus.discard('')
 for f in sorted(vus):
     if not os.path.exists(f'{J}/{f}'): err.append('fichier manquant : ' + f)
@@ -18,8 +18,29 @@ L = collections.defaultdict(list)
 for q in p['Transitions']:
     k = q['Transition']['Which']; x = q['Transition'][k]; a = x['From']; L[par.get(a, a)].append((k, a, x['To'], q['EventsRequired'], q['EventsToAdd'], q['EventsToRemove']))
     if x['To'] not in S or par.get(a, a) not in S: err.append(f'transition invalide {q["id"]}')
+# l'horloge (evenements m1, m2... puis "tard") est controlee a part : sinon chaque situation existerait en 90 exemplaires
+HOR = collections.defaultdict(list); MIN = re.compile(r'!?m\d+$')
+for s in list(L):
+    HOR[s] = [q for q in L[s] if any(MIN.match(c) for c in q[3] + q[4])]; L[s] = [q for q in L[s] if q not in HOR[s]]
+    if not HOR[s]: del HOR[s]
+def tours(s, ev):
+    """nombre de tours de 30 s avant "tard" en restant dans la scene s et sa jumelle"""
+    e = set(ev); n = 0
+    while 'tard' not in e:
+        c = [q for q in HOR[s] if ok(e, q[3])]
+        if len(c) != 1: err.append(f'horloge bloquee ou ambigue dans {nom(s)} au tour {n} : {len(c)}'); return None
+        e |= set(c[0][4]); s = c[0][2]; n += 1
+    return n, nom(s)
 ok = lambda e, r: all((c[1:] not in e) if c[0] == '!' else (c in e) for c in r)
+for s in HOR:
+    for ev, n in (((), 90), (('dehors',), 84), (('dehors', 'courant'), 80)):
+        t_ = tours(s, ev)
+        if t_ and t_[0] != n: err.append(f'horloge : {t_[0]} tours au lieu de {n} dans {nom(s)}')
+        if t_ and nom(s).startswith('couloir') != (t_[1] == 'directeur_vient'): err.append(f'horloge : {nom(s)} mene a {t_[1]}')
 def suites(s, e):
+    if s in HOR and 'tard' not in e:
+        for v in {q[2] for q in HOR[s] if 'tard' not in q[4]} - {s}: yield v, e
+        yield next(q[2] for q in HOR[s] if 'tard' in q[4]), e | {'tard'}
     par_zone = collections.defaultdict(list); [par_zone[a].append((k, v, pl, mo)) for k, a, v, r, pl, mo in L[s] if ok(e, r)]
     for a, c in par_zone.items():
         if len(c) > 1: err.append(f'choix ambigu dans {nom(s)} : {[nom(q[1]) for q in c]}')
@@ -42,4 +63,4 @@ for n in fin:
 print(f'{len(S)} scenes, {len(p["Transitions"])} transitions, {len(G)} situations explorees, {len(fin)} fins'); print('non utilises :', inut)
 sol = [n for n in fin if {'gants', 'courant'} <= n[1] and not {'lu', 'crash'} & n[1]]; n = sol[0] if sol else None; c = []
 while n: c.append(nom(n[0])); n = prec[n]
-print('exemple :', ' > '.join(c[::-1])); print('\n'.join(sorted(set(err))[:30]) or 'AUCUN PROBLEME'); sys.exit(bool(err))
+print('exemple :', ' > '.join(c[::-1])); print('horloge dans', len(HOR), 'scenes ; fins atteintes :', ', '.join(sorted({nom(n[0]) for n in fin}))); print('\n'.join(sorted(set(err))[:30]) or 'AUCUN PROBLEME'); sys.exit(bool(err))
