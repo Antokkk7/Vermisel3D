@@ -71,6 +71,42 @@ def horloge():
         a = math.radians(ang - 90); d.line((300, 300, 300 + l * math.cos(a), 300 + l * math.sin(a)), fill=(15, 15, 20), width=w)
     d.ellipse((286, 286, 314, 314), fill=(160, 30, 30)); im.save(f'{OUT}/horloge.png')
 
+# ---------------------------------------------------------------- la suite : morse, coffre, plan d'evacuation, tableau electrique
+MORSE = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', '.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..'.split()))
+def morse():
+    im = papier(900, 1200, (236, 232, 216)); d = ImageDraw.Draw(im); d.rectangle((0, 0, 900, 190), fill=(24, 84, 104)); d.text((450, 66), 'CLUB RADIO', font=F('impact', 88), fill=(245, 240, 225), anchor='mm'); d.text((450, 148), "L'alphabet morse", font=F('arialbd', 44), fill=(245, 214, 120), anchor='mm')
+    for i, (l, m) in enumerate(MORSE.items()):
+        x, y = 50 + i // 9 * 285, 250 + i % 9 * 88; d.text((x, y), l, font=F('arialbd', 62), fill=(150, 40, 40), anchor='lm'); x += 78
+        for c in m: k = 14 if c == '.' else 38; d.rounded_rectangle((x, y - 7, x + k, y + 7), 7, fill=(25, 30, 45)); x += k + 11
+    d.line((40, 1050, 860, 1050), fill=(24, 84, 104), width=4); d.text((450, 1090), 'En danger ? Trois lettres suffisent,', font=F('segoeprb', 38), fill=(30, 40, 90), anchor='mm'); d.text((450, 1146), 'le monde entier les connaît.', font=F('segoeprb', 38), fill=(30, 40, 90), anchor='mm'); im.save(f'{OUT}/morse.png')
+def ratio():
+    im = papier(900, 1200, (250, 221, 92)); d = ImageDraw.Draw(im); e = (30, 40, 90); d.text((450, 100), 'CODE DU COFFRE', font=F('segoeprb', 82), fill=(180, 40, 40), anchor='mm'); d.text((450, 200), '(pour ceux qui savent compter)', font=F('segoepr', 42), fill=e, anchor='mm'); d.line((80, 262, 820, 254), fill=(180, 40, 40), width=6)
+    for i, (a, b) in enumerate((('1.', 'les yaourts du frigo'), ('2.', 'les ballons de la cour'), ('3.', 'yaourts + ballons'), ('4.', 'yaourts × ballons'))): d.text((70, 370 + i * 135), a, font=F('segoeprb', 62), fill=(180, 40, 40), anchor='lm'); d.text((160, 370 + i * 135), b, font=F('segoeprb', 58), fill=e, anchor='lm')
+    d.text((450, 935), 'Tout à la suite : 5 chiffres.', font=F('segoepr', 48), fill=e, anchor='mm'); d.text((820, 1085), 'M. Ratio, maths', font=F('segoeprb', 54), fill=e, anchor='rm'); im.save(f'{OUT}/ratio.png')
+def rappel():
+    im = papier(900, 1200, (238, 236, 228)); d = ImageDraw.Draw(im); d.rectangle((0, 0, 900, 220), fill=(170, 34, 34)); d.text((450, 112), 'RAPPEL', font=F('impact', 150), fill=(250, 244, 230), anchor='mm'); n = (30, 34, 46)
+    for t, y, f, s_, c in (('TABLEAU ÉLECTRIQUE', 320, 'arialbd', 66, n), ('du local d\'entretien', 392, 'arial', 50, n), ('NE TOUCHEZ À RIEN !', 520, 'arialbd', 74, (170, 34, 34)), ("L'an dernier, tous les rideaux", 660, 'arial', 52, n), ('de fer se sont baissés.', 728, 'arial', 52, n), ('Impossible de les rouvrir', 830, 'arial', 52, n), ('avant le lundi matin...', 898, 'arial', 52, n), ('La direction', 1070, 'segoeprb', 60, (30, 40, 110))): d.text((450, y), t, font=F(f, s_), fill=c, anchor='mm')
+    im.save(f'{OUT}/rappel.png')
+def perdu():
+    im = papier(900, 1200, (224, 232, 236)); d = ImageDraw.Draw(im); d.text((450, 170), 'PERDU', font=F('impact', 210), fill=(30, 60, 110), anchor='mm')
+    for i, t in enumerate(('mes gants,', 'ma lampe,', 'ma patience.')): d.text((450, 430 + i * 150), t, font=F('segoeprb', 92), fill=(30, 40, 90), anchor='mm')
+    d.text((450, 960), 'Regarder dans la cour ?', font=F('segoepr', 56), fill=(120, 60, 50), anchor='mm'); d.text((820, 1100), 'Le gardien', font=F('segoeprb', 62), fill=(30, 40, 90), anchor='rm'); im.save(f'{OUT}/perdu.png')
+def cantine():
+    im = papier(900, 1200, (244, 240, 226)); d = ImageDraw.Draw(im); d.text((450, 130), 'CANTINE', font=F('impact', 170), fill=(40, 110, 70), anchor='mm')
+    for i, t in enumerate(('Lundi : vermicelles', 'Mardi : vermicelles', 'Jeudi : vermicelles', 'Vendredi : surprise', '(vermicelles)')): d.text((450, 370 + i * 150), t, font=F('arialbd', 72), fill=(40, 44, 50), anchor='mm')
+    im.save(f'{OUT}/cantine.png')
+def plan():
+    im = papier(1000, 1400, (240, 240, 234)); d = ImageDraw.Draw(im); d.rectangle((0, 0, 1000, 170), fill=(8, 120, 52)); d.text((500, 85), "PLAN D'ÉVACUATION", font=F('arialbd', 78), fill='white', anchor='mm'); m = (52, 58, 70); v = (20, 160, 70)
+    for x0, y0, x1, y1, t in ((70, 1000, 330, 1230, 'B12'), (400, 1130, 640, 1230, 'B11'), (70, 760, 270, 930, 'WC'), (740, 830, 930, 1230, 'COUR'), (420, 560, 640, 760, 'PROFS'), (70, 240, 270, 690, 'CDI'), (420, 240, 640, 390, 'LOCAL')): d.rectangle((x0, y0, x1, y1), fill=(222, 226, 228), outline=m, width=8); d.text(((x0 + x1) / 2, (y0 + y1) / 2), t, font=F('arialbd', 46), fill=m, anchor='mm')
+    d.rectangle((40, 210, 960, 1260), outline=m, width=14); P = [(250, 1065), (690, 1065), (690, 815), (345, 815), (345, 475), (900, 475)]; d.line(P, fill=v, width=26, joint='curve'); [d.ellipse((x - 13, y - 13, x + 13, y + 13), fill=v) for x, y in P]
+    d.ellipse((222, 1037, 278, 1093), fill=(200, 40, 40)); d.rectangle((845, 405, 980, 545), fill=(8, 120, 52)); d.text((912, 475), 'SORTIE', font=F('arialbd', 34), fill='white', anchor='mm')
+    d.ellipse((70, 1296, 106, 1332), fill=(200, 40, 40)); d.text((124, 1314), 'Vous êtes ici', font=F('arial', 40), fill=m, anchor='lm'); d.line((480, 1314, 570, 1314), fill=v, width=20); d.text((590, 1314), 'Chemin à suivre', font=F('arial', 40), fill=m, anchor='lm'); im.save(f'{OUT}/plan.png')
+def corrige():
+    im = papier(1000, 1360, (206, 172, 112)); d = ImageDraw.Draw(im); d.rectangle((90, 200, 910, 640), fill=(240, 236, 222), outline=(90, 70, 40), width=5); d.text((500, 290), 'Contrôle de maths', font=F('segoeprb', 74), fill=(30, 40, 90), anchor='mm'); d.text((500, 400), 'de lundi', font=F('segoeprb', 74), fill=(30, 40, 90), anchor='mm'); d.text((500, 540), 'LE CORRIGÉ', font=F('arialbd', 96), fill=(30, 34, 46), anchor='mm')
+    t = Image.new('RGBA', (900, 220)); q = ImageDraw.Draw(t); q.rounded_rectangle((8, 8, 892, 212), 20, outline=(180, 30, 30, 235), width=14); q.text((450, 110), 'CONFIDENTIEL', font=F('impact', 140), fill=(180, 30, 30, 235), anchor='mm'); t = t.rotate(13, Image.BICUBIC, expand=True); im.paste(t, (50, 790), t); im.save(f'{OUT}/corrige.png')
+def disjoncteurs():
+    im = Image.new('RGB', (1600, 260), (240, 196, 30)); d = ImageDraw.Draw(im); d.rectangle((10, 10, 1590, 250), outline=(20, 20, 20), width=8); d.text((800, 86), 'OUVERTURE GÉNÉRALE DES PORTES', font=F('arialbd', 80), fill=(20, 20, 20), anchor='mm'); d.text((800, 186), 'exactement 56 A, ni plus ni moins', font=F('arialbd', 62), fill=(150, 20, 20), anchor='mm'); im.save(f'{OUT}/disjoncteurs.png')
+
 if __name__ == '__main__':
     postit(); horaires(); telephone(); ecran(); ecran_ok(); etiq_carton(); repas(); affiches(); horloge()
     etiquette('sortie', 'SORTIE', 700, 240, (8, 120, 52), (235, 255, 240), 150)
@@ -78,3 +114,7 @@ if __name__ == '__main__':
     etiquette('cour', 'COUR', 500, 200, (32, 44, 66), (235, 235, 235), 120)
     etiquette('consigne', 'MOT DE PASSE EN HEXADÉCIMAL\n4 lettres = 8 chiffres', 1200, 240, (225, 215, 180), (35, 30, 28), 68)
     etiquette('danger', 'NE PAS TOUCHER\nSANS GANTS', 700, 300, (240, 196, 30), (20, 20, 20), 64)
+    morse(); ratio(); rappel(); perdu(); cantine(); plan(); corrige(); disjoncteurs()
+    etiquette('local', "LOCAL\nD'ENTRETIEN", 700, 300, (32, 44, 66), (235, 235, 235), 92)
+    etiquette('interdit', 'NE TOUCHEZ\nÀ RIEN !', 700, 300, (240, 196, 30), (20, 20, 20), 96)
+    etiquette('fleches', '5 FLÈCHES : SUIS LE PLAN !', 1000, 170, (225, 215, 180), (35, 30, 28), 66)

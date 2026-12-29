@@ -16,7 +16,7 @@ src = lambda n: Image.open(f'{R}/{n}.png').convert('RGB').resize((W, H), Image.L
 def sauve(im, n): im.convert('RGB').save(f'{SC}/{n}.jpg', quality=91, subsampling=0)
 
 # ---------------------------------------------------------------- vues 3D
-VUES = 'bureau salle porte horaires postit telephone fenetre couloir profs_off profs_on cafe_off cafe_on prise_off prise_on cour cour_vide gants gants_vide cloture cartable cartable_vide digicode tasse rue pc pc_on carton carton_vide frigo frigo_vide casier casier_vide banquette directeur porte_dir profs_off_o profs_on_o cafe_off_o cafe_on_o banquette_o'.split()
+VUES = 'bureau salle porte horaires postit telephone fenetre couloir profs_off profs_on cafe_off cafe_on prise_off prise_on cour cour_vide gants gants_vide cloture cartable cartable_vide digicode tasse rue pc pc_on carton carton_vide frigo frigo_vide casier casier_vide banquette directeur porte_dir profs_off_o profs_on_o cafe_off_o cafe_on_o banquette_o pendule pendule_vide cloture_vide cloture_e cloture_vide_e signal pompiers liege note_morse note_ratio note_rappel plan local_porte local local_vide coffre coffre_ouvert coffre_vide corrige surpris rideaux'.split()
 def vue(n): sauve(etalonne(src(n)), n)
 def vues():
     with Pool(4) as q: q.map(vue, [n for n in VUES if os.path.exists(f'{R}/{n}.png')])
@@ -168,5 +168,43 @@ def sons():
     t = T(1.1); pas = np.zeros(len(t))
     for d in (0, .52): k = int(d * sr); m = np.arange(len(t) - k) / sr; pas[k:] += np.sin(2 * np.pi * 85 * m) * np.exp(-m * 38) + bruit(len(m), 200, 1800) * 14 * np.exp(-m * 55)
     wav('pas', pas, .5)
+# ---------------------------------------------------------------- les autres fins : cadenas a fleches, disjoncteurs, morse, rideaux
+def roues(nom, prefixe, bords, ims, ms):
+    z = {}
+    for i, (x0, y0, x1, y1) in enumerate(bords): b = (round(x0 * W), round(y0 * H), round(x1 * W), round(y1 * H)); z[f'g{i}'] = [b[0] / W, b[1] / H, b[2] / W, b[3] / H]; gif(f'{prefixe}{i + 1}', [m.crop(b) for m in ims], ms, 128)
+    return z
+def boutons(im, i):
+    """les neuf signaux du SOS : i deja envoyes ; deux boutons"""
+    a = im.convert('RGBA'); o = Image.new('RGBA', a.size); d = ImageDraw.Draw(o); d.rounded_rectangle((520, 60, 1400, 170), 30, fill=(6, 9, 18, 190), outline=(150, 160, 185, 150), width=3)
+    for k in range(9):
+        x = 610 + k * 78 + k // 3 * 38
+        if k < i: [d.ellipse((x - r, 115 - r, x + r, 115 + r), fill=(255, 214, 110, q)) for r, q in ((40, 40), (32, 80), (23, 255))]
+        else: d.ellipse((x - 23, 92, x + 23, 138), outline=(150, 160, 185, 220), width=5)
+    for x0, x1, t, l in ((*BOUT['court'], 'COURT', 26), (*BOUT['long'], 'LONG', 130)): c = (x0 + x1) / 2; d.rounded_rectangle((x0, 840, x1, 1020), 30, fill=(28, 34, 52, 235), outline=(255, 214, 110, 255), width=6); d.rounded_rectangle((c - l / 2, 872, c + l / 2, 898), 13, fill=(255, 214, 110, 255)); d.text((c, 962), t, font=F('arialbd', 62), fill=(244, 238, 222, 255), anchor='mm')
+    a.alpha_composite(o); return a.convert('RGB')
+BOUT = {'court': (470, 850), 'long': (900, 1280)}
+def enigmes():
+    E = lambda s: etalonne(src(s), grain=0); Z = json.load(open(R + '/zones.json')); z = {}
+    im = [E(f'fleches_{i}') for i in range(4)]; sauve(im[0], 'fleches'); z['fleches_gif'] = roues('fleches', 'fleche', [Z['fleches'][f'm{i}'] for i in range(5)], im, 200); im = [E('disj_off'), E('disj_on')]; sauve(im[0], 'disj_off'); z['disj_gif'] = roues('disj', 'disj', [Z['disj_off'][f'd{i}'] for i in range(6)], im, 200)
+    s = etalonne(src('signal')); [sauve(boutons(s, i), f'sos{i}') for i in range(10)]; z['sos'] = {k: [a / W, 840 / H, b / W, 1020 / H] for k, (a, b) in BOUT.items()}; json.dump(z, open(R + '/zones4.json', 'w'))
+def autresfins():
+    E = lambda s: etalonne(src(s), grain=0); P = lambda i: i.resize(LG, Image.LANCZOS); Z = json.load(open(R + '/zones.json')); l, h = LG
+    # la voisine repond, puis les gyrophares
+    s = E('signal'); x0, y0, x1, y1 = Z['signal']['voisine']; b = (int(x0 * W) - 6, int(y0 * H) - 6, int(x1 * W) + 6, int(y1 * H) + 6); et = s.copy(); et.paste(s.crop((b[0], b[1] + 95, b[2], b[1] + 97)).resize((b[2] - b[0], b[3] - b[1])).point(lambda v: min(v, 20)), b[:2]); et = Image.composite(et, s, (lambda m: (ImageDraw.Draw(m).rectangle(b, fill=255), m.filter(ImageFilter.GaussianBlur(3)))[1])(Image.new('L', (W, H))))
+    cx, cy = (x0 + x1) / 2 * W, (y0 + y1) / 2 * H; c = lambda i, q: P(i.crop((int(max(0, cx - W * q / 2)), int(cy - H * q * .5), int(max(0, cx - W * q / 2)) + int(W * q), int(cy - H * q * .5) + int(H * q))))
+    def bleu(i, f, cote): a = np.asarray(i, np.float32); X = np.linspace(0, 1, l)[None, :, None]; g = np.clip(1.15 - np.abs(X - cote) * 1.5, 0, 1); return Image.fromarray(np.clip(a * (1 - .35 * f * g) + f * g * np.array([20, 60, 190]), 0, 255).astype('uint8'))
+    fr = [c(s, .8), c(et, .62), c(s, .5), c(et, .5), c(s, .5), c(et, .5), c(s, .5)] + [bleu(c(s, .62 + .05 * i), (.25, .4, .5, .55, .6)[i], i % 2) for i in range(5)]; gif('voisine', fr, [700, 500, 260, 220, 700, 220, 900, 480, 450, 450, 450, 800], 128)
+    # l'alarme du coffre
+    f = P(E('corrige')); ro = lambda i, q: Image.fromarray(np.clip(np.asarray(i, np.float32) * np.array([1 + q, 1 - .6 * q, 1 - .6 * q]) + np.array([90, 0, 0]) * q, 0, 255).astype('uint8')); n = Image.new('RGB', LG, (6, 6, 9)); ImageDraw.Draw(n).text((l / 2, h * .45), 'Bip. Bip. Bip.', font=F('segoeprb', 64), fill=(235, 70, 60), anchor='mm'); gif('alarme', [f] + [ro(f, .34 if i % 2 == 0 else .06) for i in range(5)] + [n], [450] + [420] * 5 + [1100], 128)
+    # les rideaux de fer descendent
+    co = P(E('couloir')); L = [P(E(k)) for k in ('rid0', 'rid1', 'rid2', 'rideaux')]; so = lambda i, q: i.point(lambda v: int(v * q)); gif('rideaux', [co, so(co, .25), co, so(co, .18), L[0], L[1], L[2], L[3]], [600, 160, 140, 500, 450, 450, 450, 1200], 128)
+    # l'escalade : la silhouette marche jusqu'a l'echelle, grimpe, disparait
+    f = P(E('cloture_vide_e')); x0, y0, x1, y1 = Z['cloture_vide_e']['echelle']; bas, haut = (x0 + (x1 - x0) * .80, y1 - .02), (x0 + (x1 - x0) * .20, y0 + .20); fr = [marcheur(f, (.92 - i * (.92 - bas[0]) / 5) * l, (.90 - i * (.90 - bas[1]) / 5) * h, (200 - 12 * i) * l / 960 * 1.2, i / 6, -1) for i in range(5)]
+    fr += [marcheur(f, (bas[0] + (haut[0] - bas[0]) * q) * l, (bas[1] + (haut[1] - bas[1]) * q) * h, 150 * l / 960 * 1.1, .30 if i % 2 else .55, -1) for i, q in enumerate((.08, .26, .44, .62, .80, .96))]; n = f.point(lambda v: int(v * .7)); fr += [f, n, n.point(lambda v: int(v * .35))]; gif('escalade', fr, [150] * 5 + [230] * 6 + [350, 250, 500], 128)
+    titre(E('pompiers'), 'FIN', 'Un SOS dans la nuit', .62, 'fin_sos'); titre(E('cloture_vide_e'), 'FIN', 'Par-dessus la clôture', .75, 'fin_echelle'); titre(E('surpris'), 'MAUVAISE FIN', 'Pris la main dans le coffre', .5, 'fin_corrige', (214, 70, 60)); titre(E('rideaux'), 'MAUVAISE FIN', "Enfermé jusqu'à lundi", .5, 'fin_rideaux', (240, 200, 190))
+def sons2():
+    sr = 22050; t = np.arange(int(sr * .14)) / sr; b = lambda d: (lambda t: np.sin(2 * np.pi * 700 * t) * np.clip(t * 200, 0, 1) * np.clip((d - t) * 200, 0, 1))(np.arange(int(sr * d)) / sr); wav('signal_court', b(.12), .35); wav('signal_long', b(.38), .35)
+    t = np.arange(int(sr * 2.2)) / sr; wav('alarme', np.sign(np.sin(2 * np.pi * 950 * t)) * (np.sin(2 * np.pi * 2.2 * t) > 0), .22)
+    t = np.arange(int(sr * 2.9)) / sr; g = np.random.default_rng(9); r = np.convolve(g.normal(0, 1, len(t)), np.ones(14) / 14, 'same') * (.5 + .5 * np.abs(np.sin(2 * np.pi * 9 * t))) * np.clip(t * 8, 0, 1); r[t > 2.25] *= np.exp(-(t[t > 2.25] - 2.25) * 30); k = t > 2.25; r[k] += 1.6 * np.sin(2 * np.pi * 62 * (t[k] - 2.25)) * np.exp(-(t[k] - 2.25) * 9); wav('rideau', r, .55)
 if __name__ == '__main__':
-    for f in SEUL or 'vues cadenas sac marches morts fleche sons menus fins courrier horloges'.split(): globals()[f](); print(f, 'ok', flush=True)
+    for f in SEUL or 'vues cadenas sac marches morts fleche sons menus fins courrier horloges enigmes autresfins sons2'.split(): globals()[f](); print(f, 'ok', flush=True)
