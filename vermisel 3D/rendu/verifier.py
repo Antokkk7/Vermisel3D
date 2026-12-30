@@ -9,7 +9,7 @@ for s in S.values():
     for l in ('ClickAreas', 'Objects', 'Gifs', 'TextAreas'):
         for e in s[l]:
             par[e['Path']] = s['Path']; vus |= {e.get('Image', ''), e['Sound']['Path']}; x, y = e['Pos']; w, h = e['Size'][0], e['Size'][1] * 16 / 9
-            if e.get('Image') != 'Scenes/horloge.gif' and not (0 <= x < x + w <= 1.001 and 0 <= y < y + h <= 1.001 and w > .02 and h > .02): err.append(f"zone hors image ou trop petite : {e['Path']} {x:.3f} {y:.3f} {w:.3f} {h:.3f}")
+            if x != 1.02 and not (0 <= x < x + w <= 1.001 and 0 <= y < y + h <= 1.001 and w > .02 and h > .02): err.append(f"zone hors image ou trop petite : {e['Path']} {x:.3f} {y:.3f} {w:.3f} {h:.3f}")
 vus |= {q['Sound']['Path'] for q in p['Transitions']}; vus.discard('')
 for f in sorted(vus):
     if not os.path.exists(f'{J}/{f}'): err.append('fichier manquant : ' + f)
@@ -56,8 +56,25 @@ while f:
     for v in inv[f.popleft()]:
         if v not in bon: bon.add(v); f.append(v)
 for n in set(G) - bon: err.append(f'situation sans issue : {nom(n[0])} {sorted(n[1])}')
+def images_gif(f):   # nombre d'images, ou None si le fichier est casse (le moteur s'arrete alors sans prevenir).  Une image de plus est permise : le moteur la compte juste avant de reboucler (horloge.gif s'en sert)
+    b = open(f, 'rb').read(); i = 13 + (3 * (2 << (b[10] & 7)) if b[10] & 128 else 0); n = 0
+    try:
+        while b[i] in (0x21, 0x2c):
+            if b[i] == 0x2c: n += 1; i += 11 + (3 * (2 << (b[i + 9] & 7)) if b[i + 9] & 128 else 0)
+            else: i += 2
+            while b[i]: i += b[i] + 1
+            i += 1
+        return n if b[i] == 0x3b and i == len(b) - 1 else None
+    except IndexError: return None
+gifs = {}
+for s in S.values():
+    for g in s['Gifs']:
+        f = g['Image']; gifs[f] = gifs[f] if f in gifs else images_gif(sys.argv[1] + '/' + f)
+        if gifs[f] is None or len(g['Frames']) - gifs[f] not in (0, 1): err.append(f"gif casse ou mal compte : {f} {gifs[f]} images, {len(g['Frames'])} prevues")
+print(len(gifs), 'gifs lus')
+vus = {n[0] for n in G}
 for s in S:
-    if s not in {n[0] for n in G}: err.append('scene inaccessible : ' + nom(s))
+    if s not in vus: err.append('scene inaccessible : ' + nom(s))
 for n in fin:
     if S[n[0]]['SceneType'] != 2: err.append('cul-de-sac : ' + nom(n[0]))
 print(f'{len(S)} scenes, {len(p["Transitions"])} transitions, {len(G)} situations explorees, {len(fin)} fins'); print('non utilises :', inut)

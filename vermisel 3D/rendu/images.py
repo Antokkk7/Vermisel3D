@@ -16,7 +16,7 @@ src = lambda n: Image.open(f'{R}/{n}.png').convert('RGB').resize((W, H), Image.L
 def sauve(im, n): im.convert('RGB').save(f'{SC}/{n}.jpg', quality=91, subsampling=0)
 
 # ---------------------------------------------------------------- vues 3D
-VUES = 'bureau salle porte horaires postit telephone fenetre couloir profs_off profs_on cafe_off cafe_on prise_off prise_on cour cour_vide gants gants_vide cloture cartable cartable_vide digicode tasse rue pc pc_on carton carton_vide frigo frigo_vide casier casier_vide banquette directeur porte_dir profs_off_o profs_on_o cafe_off_o cafe_on_o banquette_o pendule pendule_vide cloture_vide cloture_e cloture_vide_e signal pompiers liege note_morse note_ratio note_rappel plan local_porte local local_vide coffre coffre_ouvert coffre_vide corrige surpris rideaux'.split()
+VUES = 'bureau salle porte horaires postit telephone fenetre couloir profs_off profs_on cafe_off cafe_on prise_off prise_on cour cour_vide gants gants_vide cloture cartable cartable_vide digicode tasse rue pc pc_on carton carton_vide frigo frigo_vide casier casier_vide banquette directeur porte_dir profs_off_o profs_on_o cafe_off_o cafe_on_o banquette_o pendule pendule_vide cloture_vide cloture_e cloture_vide_e signal pompiers liege note_morse note_ratio note_rappel plan local_porte local local_vide coffre coffre_ouvert coffre_vide corrige surpris rideaux frigo_c frigo_vide_c sport sport_chat sport_trou'.split()
 def vue(n): sauve(etalonne(src(n)), n)
 def vues():
     with Pool(4) as q: q.map(vue, [n for n in VUES if os.path.exists(f'{R}/{n}.png')])
@@ -206,5 +206,44 @@ def sons2():
     sr = 22050; t = np.arange(int(sr * .14)) / sr; b = lambda d: (lambda t: np.sin(2 * np.pi * 700 * t) * np.clip(t * 200, 0, 1) * np.clip((d - t) * 200, 0, 1))(np.arange(int(sr * d)) / sr); wav('signal_court', b(.12), .35); wav('signal_long', b(.38), .35)
     t = np.arange(int(sr * 2.2)) / sr; wav('alarme', np.sign(np.sin(2 * np.pi * 950 * t)) * (np.sin(2 * np.pi * 2.2 * t) > 0), .22)
     t = np.arange(int(sr * 2.9)) / sr; g = np.random.default_rng(9); r = np.convolve(g.normal(0, 1, len(t)), np.ones(14) / 14, 'same') * (.5 + .5 * np.abs(np.sin(2 * np.pi * 9 * t))) * np.clip(t * 8, 0, 1); r[t > 2.25] *= np.exp(-(t[t > 2.25] - 2.25) * 30); k = t > 2.25; r[k] += 1.6 * np.sin(2 * np.pi * 62 * (t[k] - 2.25)) * np.exp(-(t[k] - 2.25) * 9); wav('rideau', r, .55)
+# ---------------------------------------------------------------- le local de sport et le chat
+ZT = (.36, .40, .69, 1.0)   # comme dans rendu.py
+PAROLES = ('u i i a - u i i a - u i a - u a'.split(), 'o i i a i o o - o i i a i o i a'.split())   # comme dans chanson.py : une syllabe par image
+def yeux():
+    a = np.asarray(src('sport_yeux'), np.float32); f = Image.fromarray(a.astype('uint8')); g = sum(np.asarray(f.filter(ImageFilter.GaussianBlur(r)), np.float32) * k for r, k in ((6, .8), (22, 1.1), (60, 1.2))); g *= np.array([.45, 1, .35]); im = Image.fromarray(np.clip(a + g, 0, 255).astype('uint8')); sauve(im, 'sport_yeux')
+    y, x = np.where(a.max(2) > 60); b = (x.min() - 90, y.min() - 70, x.max() + 90, y.max() + 70); c = im.crop(b); w, h = c.size; my = (y.min() + y.max()) / 2 - b[1]; e = lambda q: Image.fromarray(np.asarray(c, np.float32)[np.clip((np.arange(h) - my) / q + my, 0, h - 1).astype(int)].astype('uint8')) if q else Image.new('RGB', c.size)
+    gif('yeux', [e(q) for q in (1, .45, 0, .45, 1, .4, 0, .5)], [2600, 60, 110, 60, 420, 60, 110, 60], 64); return [b[0] / W, b[1] / H, b[2] / W, b[3] / H]
+def tour():
+    '''un tour du chat : seuls les pixels qui changent sont opaques.  Les coins le sont toujours : sinon Pillow rogne les images et le moteur peint le bord'''
+    n = max(i for i in range(99) if os.path.exists(f'{R}/tour_{i:02d}.png')); s = src('sport_chat'); b = [round(ZT[0] * W) + 6, round(ZT[1] * H) + 6, round(ZT[2] * W) - 6, H]; T = (round((b[2] - b[0]) * .75), round((b[3] - b[1]) * .75)); f0 = np.asarray(etalonne(s, grain=0).crop(b), int); fr = []; dif = lambda x, k: Image.fromarray((np.abs(np.asarray(x, int) - f0).max(2) > 7).astype('uint8') * 255).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MaxFilter(k))
+    m0 = dif(etalonne(src('sport'), grain=0).crop(b), 13)   # la ou se tient le chat au repos : toujours recouvert
+    for i in range(1, n + 2):
+        g = s.copy(); i <= n and g.paste(src(f'tour_{i:02d}').crop(b), b[:2]); g = etalonne(g, grain=0).crop(b); d = ImageChops.lighter(dif(g, 9), m0) if i <= n else Image.new('L', g.size); d = np.array(d.resize(T, Image.NEAREST)); d[:2, :2] = d[:2, -2:] = d[-2:, :2] = d[-2:, -2:] = 255
+        q = g.resize(T, Image.LANCZOS).quantize(200, method=Image.MEDIANCUT); a = np.array(q); a[d == 0] = 255; o = Image.fromarray(a, 'P'); o.putpalette((q.getpalette()[:600] + [0] * 768)[:768]); fr.append(o)
+    fr[0].save(f'{SC}/tour.gif', save_all=True, append_images=fr[1:], duration=[50] * n + [120], disposal=2, transparency=255, optimize=False, loop=0); print('tour', len(fr), T); return [b[0] / W, b[1] / H, b[2] / W, b[3] / H]
+LD = (576, 324)
+def _danse(f):
+    w, h = LD; rd = random.Random(f)
+    if f < 124:
+        a = np.asarray(Image.open(f'{R}/danse_{f:03d}.png').convert('RGB').resize(LD, Image.LANCZOS), np.float32); i = Image.fromarray(a.astype('uint8')); l = a.max(2, keepdims=True); g = np.asarray(Image.fromarray((a * np.clip((l - 170) / 70, 0, 1)).astype('uint8')).filter(ImageFilter.GaussianBlur(7)), np.float32); a = 255 - (255 - a) * (255 - np.clip(g * .9, 0, 255)) / 255; m = a.mean(2, keepdims=True); a = (m + (a - m) * (1.25 if f >= 8 else 1.1)) * (1.12 if f >= 8 else 1)
+        if f in (8, 32, 64, 96): a = a * .45 + 140
+        elif f >= 112 and f % 2: a = a * 1.35
+        i = Image.fromarray(np.clip(a, 0, 255).astype('uint8')); s = PAROLES[f // 16 % 2][f % 16]
+        if s != '-' and (f < 8 or 32 <= f < 112):
+            import colorsys
+            t = Image.new('RGBA', (260, 220)); d = ImageDraw.Draw(t); d.text((130, 110), s.upper(), font=F('impact', 120 if f % 4 == 0 else 100), fill=tuple(int(255 * k) for k in colorsys.hsv_to_rgb(f * .13 % 1, .55, 1)), anchor='mm', stroke_width=7, stroke_fill=(12, 8, 24)); t = t.rotate(rd.uniform(-16, 16), Image.BICUBIC); i.paste(t, (round(w * (.14 + .72 * (f % 4) / 3) - 130), round(h * .78 - 110 - 14 * (f % 2))), t)
+        return i
+    # le choc : eclair blanc, poussiere, puis le trou
+    k = f - 124; t = np.asarray(etalonne(src('sport_trou'), grain=0).resize(LD, Image.LANCZOS), np.float32)
+    if k == 0: return Image.new('RGB', LD, (255, 255, 250))
+    q = max(0, 1 - k / 9); dx, dy = (rd.randint(-7, 7), rd.randint(-6, 6)) if k < 5 else (0, 0); t = np.roll(t, (dy, dx), (0, 1)); r = np.random.default_rng(3); n = sum(np.asarray(Image.fromarray(r.random((9 * z // 2 + 1, 16 * z // 2 + 1)).astype('float32')).resize(LD, Image.BICUBIC)) / z for z in (1, 2, 4)); n = (n - n.min()) / (n.max() - n.min()); Y, X = np.mgrid[0:h, 0:w]; c = np.exp(-(((X / w - .505) / (.16 + .035 * k)) ** 2 + ((Y / h - .62) / (.22 + .03 * k)) ** 2)); d = np.clip((n * .8 + .5) * c * 1.5 * q ** .8, 0, 1)[..., None]
+    return Image.fromarray(np.clip(t * (1 - d) + np.array([205, 196, 178]) * d, 0, 255).astype('uint8'))
+def danse():   # deux GIF : la danse, puis le choc (une scene a part, pour que le bruit tombe pile sur l'eclair)
+    with Pool(4) as q: L = q.map(_danse, range(134))
+    for n, a, b, c in (('danse', 0, 124, 256), ('choc', 124, 134, 256)): fr = [i.quantize(c, method=Image.MEDIANCUT) for i in L[a:b]]; fr = [i.quantize(palette=q_, dither=Image.Dither.FLOYDSTEINBERG) for i, q_ in zip(L[a:b], fr)] if n == 'choc' else fr; fr[0].save(f'{SC}/{n}.gif', save_all=True, append_images=fr[1:], duration=[DUREE] * (b - a), disposal=1, optimize=False, loop=0); print(n, os.path.getsize(f'{SC}/{n}.gif') >> 10, 'ko')
+    sauve(Image.new('RGB', (W, H), (255, 255, 250)), 'blanc')
+DUREE = 80   # le moteur ajoute une a deux images d'ecran a chaque duree : 80 -> environ 100 ms
+def chat():
+    json.dump({'chat': {'yeux': yeux(), 'tour': tour()}}, open(R + '/zones5.json', 'w')); titre(etalonne(src('sport_trou'), grain=0), 'FIN', 'Incompréhension', .62, 'fin_chat', (170, 226, 96)); danse()
 if __name__ == '__main__':
-    for f in SEUL or 'vues cadenas sac marches morts fleche sons menus fins courrier horloges enigmes autresfins sons2'.split(): globals()[f](); print(f, 'ok', flush=True)
+    for f in SEUL or 'vues cadenas sac marches morts fleche sons menus fins courrier horloges enigmes autresfins sons2 chat'.split(): globals()[f](); print(f, 'ok', flush=True)

@@ -52,6 +52,13 @@ def etiq_carton():
 def repas():
     im = papier(680, 300, (250, 221, 92)); d = ImageDraw.Draw(im); d.text((340, 90), 'Repas de M. Ratio', font=F('segoeprb', 56), fill=(30, 40, 90), anchor='mm'); d.text((340, 200), 'PAS TOUCHE !!', font=F('segoeprb', 64), fill=(180, 40, 40), anchor='mm'); im.save(f'{OUT}/repas.png')
 
+def miaou():
+    """etiquette de la canette, a enrouler : le devant est au milieu"""
+    im = Image.new('RGB', (1800, 560), (226, 92, 120)); d = ImageDraw.Draw(im); d.rectangle((0, 0, 1800, 60), fill=(250, 236, 214)); d.rectangle((0, 500, 1800, 560), fill=(250, 236, 214)); n = (52, 34, 60)
+    for x in (0, 900, 1800):
+        d.text((x, 150), 'MIAOU', font=F('impact', 150), fill=(255, 248, 232), anchor='mm', stroke_width=6, stroke_fill=n); d.ellipse((x - 105, 262, x + 105, 430), fill=n); [d.polygon([(x + s * 100, 330), (x + s * 92, 215), (x + s * 28, 270)], fill=n) for s in (-1, 1)]; [d.ellipse((x + s * 45 - 22, 318, x + s * 45 + 22, 356), fill=(170, 230, 90)) for s in (-1, 1)]; [d.ellipse((x + s * 45 - 5, 318, x + s * 45 + 5, 356), fill=n) for s in (-1, 1)]; d.polygon([(x - 12, 372), (x + 12, 372), (x, 388)], fill=(240, 150, 160)); d.text((x, 462), 'pour chat', font=F('segoeprb', 50), fill=(255, 248, 232), anchor='mm')
+    im.save(f'{OUT}/miaou.png')
+
 def etiquette(nom, txt, w, h, bg, fg, s, font='arialbd'):
     im = Image.new('RGB', (w, h), bg); d = ImageDraw.Draw(im); d.multiline_text((w / 2, h / 2), txt, font=F(font, s), fill=fg, anchor='mm', align='center', spacing=14); im.save(f'{OUT}/{nom}.png')
 
@@ -108,7 +115,7 @@ def disjoncteurs():
     im = Image.new('RGB', (1600, 260), (240, 196, 30)); d = ImageDraw.Draw(im); d.rectangle((10, 10, 1590, 250), outline=(20, 20, 20), width=8); d.text((800, 86), 'OUVERTURE GÉNÉRALE DES PORTES', font=F('arialbd', 80), fill=(20, 20, 20), anchor='mm'); d.text((800, 186), 'exactement 56 A, ni plus ni moins', font=F('arialbd', 62), fill=(150, 20, 20), anchor='mm'); im.save(f'{OUT}/disjoncteurs.png')
 
 if __name__ == '__main__':
-    postit(); horaires(); telephone(); ecran(); ecran_ok(); etiq_carton(); repas(); affiches(); horloge()
+    postit(); horaires(); telephone(); ecran(); ecran_ok(); etiq_carton(); repas(); miaou(); affiches(); horloge()
     etiquette('sortie', 'SORTIE', 700, 240, (8, 120, 52), (235, 255, 240), 150)
     etiquette('profs', 'SALLE DES\nPROFESSEURS', 700, 300, (32, 44, 66), (235, 235, 235), 88)
     etiquette('cour', 'COUR', 500, 200, (32, 44, 66), (235, 235, 235), 120)
@@ -116,5 +123,6 @@ if __name__ == '__main__':
     etiquette('danger', 'NE PAS TOUCHER\nSANS GANTS', 700, 300, (240, 196, 30), (20, 20, 20), 64)
     morse(); ratio(); rappel(); perdu(); cantine(); plan(); corrige(); disjoncteurs()
     etiquette('local', "LOCAL\nD'ENTRETIEN", 700, 300, (32, 44, 66), (235, 235, 235), 92)
+    etiquette('sport', 'LOCAL\nSPORT', 500, 200, (32, 44, 66), (235, 235, 235), 78); etiquette('rangez', 'RANGEZ LE MATÉRIEL !', 1000, 360, (240, 196, 30), (20, 20, 20), 82)
     etiquette('interdit', 'NE TOUCHEZ\nÀ RIEN !', 700, 300, (240, 196, 30), (20, 20, 20), 96)
     etiquette('fleches', '5 FLÈCHES : SUIS LE PLAN !', 1000, 170, (225, 215, 180), (35, 30, 28), 66)

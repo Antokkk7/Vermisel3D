@@ -1,6 +1,6 @@
 """Rendus du jeu a partir de "salle de classe.blend" (jamais modifie).
 blender -b --disable-autoexec "../Classe/salle de classe.blend" -P rendu.py -- SORTIE [vue,vue...] [brouillon]"""
-import bpy, bmesh, sys, os, json, math, random
+import bpy, bmesh, sys, os, json, math, random, colorsys
 from mathutils import Vector, Matrix
 from bpy_extras.object_utils import world_to_camera_view as w2c
 ARG = sys.argv[sys.argv.index('--') + 1:]; OUT = ARG[0]; QUI = [v for v in (ARG[1].split(',') if len(ARG) > 1 else []) if v and v != 'tout']; BR = 'brouillon' in ARG
@@ -611,6 +611,13 @@ for i, c in enumerate(((.75, .1, .12), (.1, .35, .7), (.75, .55, .1), (.2, .5, .
 boite('fr_l', i3(2.2, .6, 1.7), i3(3.5, 1.9, 4.2), blancp, .05); prisme('fr_lt', [(2.2, 4.2), (3.5, 4.2), (2.85, 4.8)], .6, 1.9, blancp) if 'prisme' in globals() else None; boite('fr_lb', i3(2.18, .58, 2.4), i3(3.52, .62, 3.4), W('lait', (.08, .25, .6), rug=.4)); texte('fr_lx', 'LAIT', i3(2.85, .55, 2.9), .5, (0, -1, 0), blancp)
 boite('fr_bo', i3(1.8, -.4, -1.6), i3(4.3, 1.6, -.5), W('boitepl', (.10, .30, .34), rug=.3), .14); boite('fr_bc', i3(1.7, -.5, -.55), i3(4.4, 1.7, -.38), blancp, .06); panneau('fr_pt', i3(3.05, -.43, -1.05), 1.7, .75, (0, -1, 0), image('repas', 'repas', rug=.9), roul=.04)
 cyl('fr_as', i3(-1.9, .2, -1.6), i3(-1.9, .2, -1.48), 1.5, blancp, 48, 1.75); [cyl('fr_c', i3(-4 + i * 1.3, .8, -3.4), i3(-3.3 + i * 1.3, -.6 + .2 * i, -3.4), .38, W('caro', (.8, .26, .04), rug=.5), 24, .12) for i in range(4)]; cyl('fr_sal', i3(3, .6, -3.1), i3(3, .6, -3.05), .01, blancp); ballon_s = None
+def canette(c, r, h):
+    P = [cyl('can', c, c + Vector((0, 0, h)), r, acier, 64), cyl('can', c + Vector((0, 0, h)), c + Vector((0, 0, h + .05)), r * 1.03, acier, 64), cyl('can', c, c + Vector((0, 0, .05)), r * 1.03, acier, 64), boite('can', c + Vector((-.09, -.28, h + .05)), c + Vector((.09, .05, h + .085)), acier, .015)]; n = 64; me = D.meshes.new('can'); A_ = [math.pi * 2 * i / n for i in range(n + 1)]; me.from_pydata([(r * 1.012 * math.sin(a), r * 1.012 * math.cos(a), z) for z in (.07, h - .03) for a in A_], [], [(i + 1, i, n + 1 + i, n + 2 + i) for i in range(n)]); u = me.uv_layers.new()
+    for f in me.polygons:
+        f.use_smooth = True
+        for l in f.loop_indices: k = me.loops[l].vertex_index; u.data[l].uv = (1 - (k % (n + 1)) / n, k // (n + 1))
+    o = lie(O.new('can', me), image('miaou', 'miaou', rug=.35)); o.location = c; return P + [o]
+CANE = canette(i3(.62, -.1, -1.58), .56, 1.12)
 MOUS = souris(i3(-1.9, .1, -1.47), 2.1, 2.2, [(-.3, 0, .1), (-.55, .25, .02), (-.2, .48, .02), (.45, .42, .02), (.62, -.1, .02), (.35, -.48, .0), (-.3, -.42, .0)])
 # --- le casier
 J_ = plateau(3200); j3 = V3(J_); cas = W('casi', (.07, .20, .26), rug=.4, met=.3); casd = W('casd', (.05, .13, .17), rug=.5, met=.3)
@@ -766,6 +773,182 @@ def suite0():   # l'etat de depart de tout ce qui precede
 suite0()
 def rideaux(i): cache(*RID[i], *RIDL, v=False)
 
+# ================================================================ LE LOCAL DE SPORT et son locataire
+# --- couloir : la porte, a cote de celle de la cour
+pspo = W('portesport', (.03, .17, .12), rug=.45); cache('large_fence_board_obj'); boite('so_fond', (107.0, -41.0, 0), (116.8, -40.6, 20), noirp); boite('so_cadre', (106.9, -40.35, 0), (116.8, -39.75, 19.9), gris, .1); PSPO = boite('so_porte', (107.7, -40, .1), (116.0, -39.5, 19.1), pspo, .08); cyl('so_p1', (108.8, -39.6, 8.6), (108.8, -38.9, 8.6), .22, acier); boite('so_p2', (108.6, -39.1, 8.4), (111.0, -38.8, 8.85), acier, .1); boite('so_pl', (108.3, -39.55, 6.6), (109.3, -39.42, 9.6), acier, .05); boite('so_bas', (108.0, -39.55, .4), (115.7, -39.44, 3.2), acier, .03)
+[boite('so_gr', (109.9, -39.56, 13.4 + i * .55), (113.9, -39.42, 13.7 + i * .55), noirp, .04) for i in range(6)]; panneau('so_nom', (111.85, -39.3, 22.45), 8, 3.2, (0, 1, 0), image('sport', 'sport'))
+# --- la piece : murs, petite fenetre a grille, et le mur troue
+Y_ = plateau(3700); y3 = V3(Y_); RS = random.Random(18); mspo = W('mursport', (.34, .35, .31), (.47, .48, .43), .5, .9, relief=.3, split=2.7, bas=(.30, .50, .52)); briq = W('brique', (.20, .055, .03), (.38, .13, .075), 2.2, .95, relief=1)
+FORME = [(.78, 0), (.82, .5), (.74, 1.1), (.57, 1.5), (.55, 1.62), (.76, 1.8), (.88, 2.15), (.85, 2.5), (1.02, 2.98), (.64, 2.84), (.55, 2.88), (.63, 3.36), (.73, 3.46), (.69, 3.62), (.55, 3.68), (.42, 3.60), (.41, 3.44), (.52, 3.36), (.42, 2.92), (.1, 2.98)]
+def contour(x, z, s, jeu=.03, r=RS):
+    P = FORME + [(-a, b) for a, b in FORME[::-1]]; L_ = []
+    for a, b in zip(P, P[1:] + P[:1]):
+        n = max(1, round(math.dist(a, b) / .12)) if a[1] + b[1] > 0 else 1; L_ += [(a[0] + (b[0] - a[0]) * i / n + (r.uniform(-jeu, jeu) if i or a[1] else 0), max(0, a[1] + (b[1] - a[1]) * i / n + (r.uniform(-jeu, jeu) if i or a[1] else 0))) for i in range(n)]
+    return [(x + s * a, z + s * b) for a, b in L_]
+def mur(n, x0, x1, z1, y, ep, trous, m, m2):
+    """mur face a -y, avec des trous (contours fermes)"""
+    B = bmesh.new(); E_ = []
+    for c in [[(x0, -.02), (x1, -.02), (x1, z1), (x0, z1)], *trous]: q = [B.verts.new((a, 0, b)) for a, b in c]; E_ += [B.edges.new((q[i], q[(i + 1) % len(q)])) for i in range(len(q))]
+    f = bmesh.ops.triangle_fill(B, use_beauty=True, use_dissolve=False, edges=E_)['geom']; f = [k for k in f if isinstance(k, bmesh.types.BMFace)]; g = bmesh.ops.extrude_face_region(B, geom=f)['geom']; bmesh.ops.translate(B, vec=(0, ep, 0), verts=[k for k in g if isinstance(k, bmesh.types.BMVert)]); bmesh.ops.recalc_face_normals(B, faces=B.faces)
+    for k in B.faces: k.material_index = 0 if abs(k.normal.y) > .9 else 1
+    me = D.meshes.new(n); B.to_mesh(me); B.free(); o = lie(O.new(n, me), m); me.materials.append(m2); o.location = y3(0, y, 0); return o
+FE = [(-1.5, 5.6), (1.1, 5.6), (1.1, 7.2), (-1.5, 7.2)]; TX, TS = .15, 1.12
+def salle_sport():
+    boite('sq', y3(-7, -10.2, -.2), y3(7, 3.5, 0), W('solsport', (.10, .16, .15), (.15, .22, .20), 1.4, .45)); boite('sq', y3(-7.3, -10.2, 0), y3(-7, 3.5, 9), mspo); boite('sq', y3(7, -10.2, 0), y3(7.3, 3.5, 9), mspo); boite('sq', y3(-7.3, -10.2, 8.6), y3(7.3, 3.9, 8.9), plafond); boite('sq', y3(-7.3, -10.5, 0), y3(7.3, -10.2, 9), mspo)
+    [boite('sq', y3(a, 3.2, b), y3(c, 3.52, d), gris, .03) for a, b, c, d in ((-1.65, 5.45, 1.25, 5.6), (-1.65, 7.2, 1.25, 7.35), (-1.65, 5.45, -1.5, 7.35), (1.1, 5.45, 1.25, 7.35))]; [cyl('sq', y3(-1.5 + i * .37, 3.3, 5.5), y3(-1.5 + i * .37, 3.3, 7.3), .045, W('ferforge', (.03, .03, .032), rug=.5, met=.8), 12) for i in range(1, 7)]; [cyl('sq', y3(-1.6, 3.26, z), y3(1.2, 3.26, z), .045, D.materials['R_ferforge'], 12) for z in (6.1, 6.7)]
+    # tatamis : une pile, deux debout contre le mur
+    ct = [W(f'tat{i}', c, tuple(k * 1.35 for k in c), 5, .75, relief=.15) for i, c in enumerate(((.03, .10, .36), (.42, .03, .025), (.03, .22, .11)))]
+    for i in range(9): dx, dy = RS.uniform(-.09, .09), RS.uniform(-.07, .07); boite('sq', y3(-6.7 + dx, -.6 + dy, .02 + i * .27), y3(-3.0 + dx, 2.9 + dy, .27 + i * .27), ct[(0, 1, 0, 2, 1, 0, 0, 1, 2)[i]], .05, (0, 0, RS.uniform(-.02, .02)))
+    for i, (y, k) in enumerate(((-1.5, 1), (-1.9, 0))): o = boite('sq', (-.14, -1.45, 0), (.14, 1.45, 4.4), ct[k], .05); o.location = y3(-6.05 + i * .34, y - .7, 2.25); o.rotation_euler = (0, .20, 0)
+def tore(B, r1, r2, rot=(0, 0, 0), c=(0, 0, 0), n1=48, n2=6):
+    M = Matrix.Translation(c) @ Matrix.Rotation(rot[1], 4, 'Y') @ Matrix.Rotation(rot[0], 4, 'X'); V_ = [[B.verts.new(M @ Vector(((r1 + r2 * math.cos(b)) * math.cos(a), (r1 + r2 * math.cos(b)) * math.sin(a), r2 * math.sin(b)))) for b in (k * 2 * math.pi / n2 for k in range(n2))] for a in (k * 2 * math.pi / n1 for k in range(n1))]
+    return [B.faces.new((V_[a][b], V_[(a + 1) % n1][b], V_[(a + 1) % n1][(b + 1) % n2], V_[a][(b + 1) % n2])) for a in range(n1) for b in range(n2)]
+def _ballon():
+    me = D.meshes.new('ballonb'); B = bmesh.new(); bmesh.ops.create_uvsphere(B, u_segments=40, v_segments=24, radius=1)
+    for rot in ((0, 0), (math.pi / 2, 0), (0, math.pi / 2)):
+        for f in tore(B, 1, .022, rot): f.material_index = 1
+    B.to_mesh(me); B.free(); [setattr(f, 'use_smooth', True) for f in me.polygons]; me.materials.append(W('basketb', (.50, .15, .03), (.62, .21, .05), 40, .55, relief=.5)); me.materials.append(noirp); return me
+BASK = _ballon()
+def ballon_b(p, r):
+    o = lie(O.new('ballons', BASK)); o.location = p; o.scale = (r,) * 3; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (Matrix.Rotation(RS.uniform(0, 6), 4, 'Z') @ Matrix.Rotation(RS.uniform(0, 3), 4, 'X')).to_quaternion(); return o
+def bac():   # le chariot de ballons
+    X0, X1, Y0, Y1 = 3.4, 6.6, .4, 2.9; tu = W('tubebleu', (.03, .09, .30), rug=.35, met=.4)
+    for x in (X0, X1): [cyl('sq', y3(x, y, .35), y3(x, y, 2.6), .06, tu, 14) for y in (Y0, Y1)]
+    for z in (.55, 1.55, 2.6): [cyl('sq', y3(X0, y, z), y3(X1, y, z), .05, tu, 14) for y in (Y0, Y1)]; [cyl('sq', y3(x, Y0, z), y3(x, Y1, z), .05, tu, 14) for x in (X0, X1)]
+    [cyl('sq', y3(X0 + i * .32, Y0, .55), y3(X0 + i * .32, Y0, 2.6), .02, tu, 8) for i in range(1, 10)]; [cyl('sq', y3(X0, Y0 + i * .31, .55), y3(X0, Y0 + i * .31, 2.6), .02, tu, 8) for i in range(1, 8)]; boite('sq', y3(X0, Y0, .5), y3(X1, Y1, .58), tu); [cyl('sq', y3(x, y - .06, .16), y3(x, y + .06, .16), .16, noirp, 20) for x in (X0, X1) for y in (Y0, Y1)]
+    for z, L_ in ((1.02, [(a, b) for a in (3.9, 4.75, 5.6, 6.15) for b in (.88, 1.65, 2.42)]), (1.78, [(a, b) for a in (4.3, 5.15, 6.0) for b in (.95, 1.75, 2.4)]), (2.5, [(4.7, 1.1), (5.6, 1.3), (5.1, 2.0)])): [ballon_b(y3(a + RS.uniform(-.04, .04), b, z), .43) for a, b in L_]
+def materiel():
+    orp, blc = W('plot', (.72, .16, .015), rug=.45), D.materials['R_plastiqueblanc']
+    def plot(x, y, z=0, s=1, base=True):
+        if base: boite('sq', y3(x - .42 * s, y - .42 * s, z), y3(x + .42 * s, y + .42 * s, z + .07 * s), orp, .02)
+        for a, b, m in ((0, .45, orp), (.45, .68, blc), (.68, .88, orp), (.88, 1.03, blc), (1.03, 1.3, orp)): cyl('sq', y3(x, y, z + .07 * s + a * s), y3(x, y, z + .07 * s + b * s), (.33 - .2 * a) * s, m, 32, (.33 - .2 * b) * s)
+    [plot(-2.15, 2.5, i * .17, 1.15, i == 0) for i in range(6)]; plot(2.35, 2.35, 0, 1.15); plot(-3.6, -2.6, 0, 1.0); plot(3.05, -1.3, 0, 1.0); o = None
+    for i, c in enumerate(((.65, .50, .02), (.55, .04, .03), (.03, .30, .55), (.10, .42, .08)) * 2): cyl('sq', y3(-2.75, -.9, .02 + i * .05), y3(-2.75, -.9, .07 + i * .05), .42, W(f'coup{i % 4}', c, rug=.4), 32, .2)
+    # cerceaux, cordes, raquettes, chasubles
+    for i, (c, x, z, r) in enumerate((((.60, .03, .05), -4.8, 5.6, 1.15), ((.03, .25, .60), -4.45, 5.45, 1.08), ((.62, .48, .02), -5.1, 5.35, 1.0))): me = D.meshes.new('sq'); B = bmesh.new(); tore(B, r, .05, (math.pi / 2, 0), n1=72, n2=12); B.to_mesh(me); B.free(); [setattr(f, 'use_smooth', True) for f in me.polygons]; lie(O.new('sq', me), W(f'cerc{i}', c, rug=.35)).location = y3(x, 3.38 - i * .07, z)
+    cyl('sq', y3(-4.8, 3.5, 6.72), y3(-4.8, 3.1, 6.78), .05, acier, 12)
+    for i, c in enumerate(((.62, .48, .02), (.05, .45, .12), (.60, .10, .02))):
+        x = 2.2 + i * .85; cyl('sq', y3(x, 3.5, 5.2), y3(x, 3.2, 5.25), .04, acier, 10); o = boite('sq', y3(x - .36, 3.22, 3.9), y3(x + .36, 3.34, 5.18), W(f'chas{i}', c, tuple(k * .8 for k in c), 6, .9, relief=.8), .06, (0, 0, RS.uniform(-.05, .05))); [boite('sq', y3(x + s * .24 - .1, 3.2, 5.0), y3(x + s * .24 + .1, 3.36, 5.35), D.materials[f'R_chas{i}'], .04) for s in (-1, 1)]; texte('sq', str(RS.choice((7, 9, 4)) + i), y3(x, 3.2, 4.5), .55, (0, -1, 0), blc)
+    et = D.materials['R_etagere']; boite('sq', y3(4.75, 2.3, 4.95), y3(6.95, 3.5, 5.07), et, .02); [ballon_b(y3(5.15 + i * .72, 2.9, 5.42), .35) for i in range(1)]; [cyl('sq', y3(5.8 + i * .5, 2.9, 5.07), y3(5.8 + i * .5, 2.9, 5.95), .2, W(f'gourde{i}', c, rug=.3), 24, .17) for i, c in enumerate(((.02, .20, .45), (.45, .05, .04)))]
+    # le plinth (caisse de saut), un banc, un but de hockey... et une haie
+    bp = bois
+    for i in range(3): a = i * .09; boite('sq', y3(4.5 + a, -3.9 + a * .5, .05 + i * .62), y3(6.8, -1.2 - a * .5, .62 + i * .62), bp, .04); boite('sq', y3(4.46 + a, -3.0, .25 + i * .62), y3(4.6 + a, -2.1, .42 + i * .62), noirp, .03)
+    boite('sq', y3(4.72, -3.8, 1.9), y3(6.8, -1.3, 2.3), W('cuirplinth', (.16, .06, .025), (.26, .11, .05), 6, .5, relief=.2), .14)
+    for x in (-5.9, -4.0): [cyl('sq', y3(x, -5.0, .05), y3(x, -5.0, 1.75), .045, blc, 12), cyl('sq', y3(x, -5.0, .05), y3(x, -4.1, .05), .045, blc, 12)]
+    boite('sq', y3(-6.05, -5.04, 1.6), y3(-3.85, -4.96, 1.95), rouge, .02); [boite('sq', y3(-5.7 + i * .65, -5.06, 1.6), y3(-5.4 + i * .65, -4.94, 1.95), blc) for i in range(3)]
+    for p in ((1.9, 1.35, .43), (-1.7, .55, .43), (3.0, .1, .43)): SBAL.append(ballon_b(y3(*p), .43))
+    panneau('sq', y3(3.05, 3.49, 6.45), 2.6, .95, (0, -1, 0), image('rangez', 'rangez')); panneau('sq', y3(-6.98, .9, 5.6), 2.2, 3.1, (1, 0, 0), image('spaf', 'affiche3'))
+def dehors_sport():   # ce qu'on voit par le trou (la camera plonge : surtout le sol) : la rue, une palissade... et la suite du trajet
+    boite('sq', y3(-60, 3.9, -.3), y3(60, 90, -.05), W('gazons', (.012, .026, .012), (.03, .055, .022), .8, .95, relief=.5)); boite('sq', y3(-60, 6.4, -.06), y3(60, 19, 0), W('ruesport', (.07, .08, .10), (.12, .13, .155), 1.4, .55, relief=.4)); boite('sq', y3(-60, 5.7, -.05), y3(60, 6.4, .14), beton); boite('sq', y3(-60, 19, -.05), y3(60, 21.8, .14), beton); [boite('sq', y3(x * 3.4 - .5, 12.6, 0), y3(x * 3.4 + 1.3, 13.0, .015), blancp) for x in range(-8, 9)]
+    pal = W('palissade', (.20, .25, .29), (.30, .36, .40), 1.2, .8, relief=.4, etire=(4, 1, .4)); mur('sq', -16, 16, 3.4, 22, .2, [contour(.4, .14, .60, .015)], pal, pal); [boite('sq', y3(x * .8 - .02, 21.95, 0), y3(x * .8 + .02, 22.0, 3.4), noirp) for x in range(-20, 21) if abs(x * .8 - .4) > .66]
+    cyl('sq', y3(4.6, 20.5, 0), y3(4.6, 20.5, 9), .12, gris, 14); boite('sq', y3(4.2, 17.5, 8.9), y3(5.0, 20.5, 9.1), D.materials['R_sod'], .04); lampe('sq', 'POINT', y3(3.2, 18.5, 8.3), 1500, SODIUM, taille=.5); lampe('sq', 'POINT', y3(.4, 26, 3), 2600, (1, .72, .36), taille=.6); lampe('sq', 'AREA', y3(-2, 9, 9), 420, BLEU, y3(0, 11, 0), 5)
+    for x in range(-36, 37, 6): h = 3 + RS.uniform(-1, 1.5); me = D.meshes.new('sq'); B = bmesh.new(); bmesh.ops.create_icosphere(B, subdivisions=3, radius=h); [setattr(q, 'co', q.co * RS.uniform(.9, 1.1)) for q in B.verts]; B.to_mesh(me); B.free(); lie(O.new('sq', me), feuil).location = y3(x, 34, h * .6)
+def gravats():
+    for i in range(70): a = RS.uniform(-1.7, 1.9); s = RS.uniform(.04, .22) * (1.3 if i < 14 else .8); d = RS.uniform(2.2, 3.3) if i < 45 else RS.uniform(4, 7); boite('sg', y3(a - s, d - s, 0), y3(a + s, d + s * .8, s * 1.1), briq if i % 3 else mspo, s * .15, (RS.uniform(-.3, .3), RS.uniform(-.3, .3), RS.uniform(0, 3)))
+SBAL = []; SPORT = nouveaux(salle_sport) + nouveaux(bac) + nouveaux(materiel) + nouveaux(dehors_sport); GRAV = nouveaux(gravats); MURP = mur('sm', -7, 7, 8.8, 3.5, .4, [FE], mspo, mspo); MURT = mur('sm', -7, 7, 8.8, 3.5, .4, [FE, contour(TX, 0, TS)], mspo, briq)
+SPL = [lampe('sp_t', 'SPOT', y3(.9, -9.4, 3.6), 5200, (1, .93, .78), y3(-.05, 1.0, 1.9), .12, 62, .55), lampe('sp_r', 'AREA', y3(0, -8.6, 7.6), 60, (.85, .90, 1), y3(0, 1, 2), 5)]
+# --- le chat : la tete vient de "Chat/glorp.blend" ; le corps d'origine etait une boule, celui-ci a des pattes, une taille et une queue
+def vert_():
+    m = mat('poil', (.13, .26, .045), (.36, .50, .15), 2.6, .8, relief=.35, etire=(1, 1, 1)); t = m.node_tree; g = next(n for n in t.nodes if n.type == 'NEW_GEOMETRY'); c = t.nodes.new('ShaderNodeTexCoord'); [t.links.new(c.outputs['Object'], l.to_socket) for l in list(g.outputs['Position'].links)]; b = t.nodes['Principled BSDF']; b.inputs['Sheen Weight'].default_value = .5; b.inputs['Sheen Tint'].default_value = (.7, 1, .4, 1); return m
+POIL = vert_()
+def visage():
+    m = POIL.copy(); m.name = 'R_visage'; t = m.node_tree; N = t.nodes; L = t.links; b = N['Principled BSDF']; s = b.inputs['Base Color'].links[0].from_socket; i = N.new('ShaderNodeTexImage'); i.image = D.images.load(V3D + '/Chat/glorp_skin.jpg', check_existing=True); i.extension = 'EXTEND'; i.interpolation = 'Cubic'
+    c = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Location'].default_value = (-.03 / .46, 1.0, .25 / .40); mp.inputs['Scale'].default_value = (1 / .46, 1.35, 1 / .40); L.new(c.outputs['Object'], mp.inputs[0]); g = N.new('ShaderNodeVectorMath'); g.operation = 'LENGTH'; L.new(mp.outputs[0], g.inputs[0])
+    r = N.new('ShaderNodeValToRGB'); r.color_ramp.interpolation = 'EASE'; r.color_ramp.elements[0].position = .55; r.color_ramp.elements[0].color = (1, 1, 1, 1); r.color_ramp.elements[1].position = .95; r.color_ramp.elements[1].color = (0, 0, 0, 1); L.new(g.outputs['Value'], r.inputs[0]); x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; L.new(r.outputs[0], x.inputs[0]); L.new(s, x.inputs[6]); L.new(i.outputs[0], x.inputs[7]); L.new(x.outputs[2], b.inputs['Base Color']); return m
+SKIN = visage(); OEIL = W('oeil', (.012, .035, .018), rug=.06, coat=1); LUEUR = W('lueur', (.20, 1, .05), emi=2.2)
+def forme(n, os_, boules, m, vox=.028, lisse=9):
+    """volume organique : os (a, b, r1, r2) et boules (c, rayons) fondus ensemble"""
+    B = bmesh.new()
+    for a, b, r1, r2 in os_:
+        a, b = Vector(a), Vector(b); q = (b - a).to_track_quat('Z', 'Y').to_matrix().to_4x4(); bmesh.ops.create_cone(B, cap_ends=True, segments=24, radius1=r1, radius2=r2, depth=(b - a).length, matrix=Matrix.Translation((a + b) / 2) @ q); [bmesh.ops.create_uvsphere(B, u_segments=24, v_segments=14, radius=r, matrix=Matrix.Translation(p)) for p, r in ((a, r1), (b, r2))]
+    for c, r in boules: bmesh.ops.create_uvsphere(B, u_segments=32, v_segments=20, radius=1, matrix=Matrix.Translation(c) @ Matrix.Diagonal((*r, 1)))
+    me = D.meshes.new(n); B.to_mesh(me); B.free(); o = lie(O.new(n, me), m); k = o.modifiers.new('r', 'REMESH'); k.mode = 'VOXEL'; k.voxel_size = vox; k.use_smooth_shade = True; k = o.modifiers.new('s', 'SMOOTH'); k.factor = .5; k.iterations = lisse; return o
+def fige(o):   # applique les modificateurs : les copies et l'animation sont plus rapides
+    bpy.context.view_layer.update(); me = D.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = me; return o
+def pelage(o, n, l, nu=()):
+    """nu : (centre, rayon) sans poils"""
+    o.modifiers.new('poils', 'PARTICLE_SYSTEM'); s = o.particle_systems[-1].settings; s.type = 'HAIR'; s.count = n; s.hair_length = l; s.hair_step = 3; s.render_step = s.display_step = 3; s.use_advanced_hair = True; s.child_type = 'INTERPOLATED'; s.rendered_child_count = 7; s.clump_factor = .25; s.roughness_2 = .012; s.normal_factor = .012; s.tangent_factor = .02; s.root_radius = .35; s.tip_radius = .05; s.radius_scale = .012; s.material = 1; g = o.vertex_groups.new(name='poils')
+    for q in o.data.vertices: k = min([1] + [max(0, ((q.co - Vector(c)).length - a) / .10) for c, a in nu]); g.add([q.index], min(1, k), 'REPLACE')
+    o.particle_systems[-1].vertex_group_density = o.particle_systems[-1].vertex_group_length = 'poils'
+def chat_():
+    X_ = lambda s: [((.50, s * .15, .98), (.54, s * .145, .12), .125, .078), ((-.60, s * .17, .95), (-.42, s * .175, .56), .19, .105), ((-.42, s * .175, .56), (-.70, s * .165, .32), .098, .068), ((-.70, s * .165, .32), (-.66, s * .16, .10), .066, .062)]
+    q = [(-.80, 0, 1.12), (-1.08, .02, 1.22), (-1.22, .04, 1.50), (-1.20, .04, 1.82), (-1.06, .02, 2.05), (-1.10, 0, 2.28)]; T_ = [(a, b, .088 - i * .006, .082 - i * .006) for i, (a, b) in enumerate(zip(q, q[1:]))]
+    co = fige(forme('cht', [((-.58, 0, 1.02), (.10, 0, 1.0), .245, .215), ((.10, 0, 1.0), (.48, 0, 1.06), .215, .27), ((.50, 0, 1.12), (.80, 0, 1.52), .235, .20), *X_(1), *X_(-1), *T_], [((.61, s * .145, .065), (.15, .095, .07)) for s in (1, -1)] + [((-.58, s * .16, .06), (.15, .09, .065)) for s in (1, -1)], POIL)); P = [co]
+    with D.libraries.load(V3D + '/Chat/glorp.blend') as (a, b): b.objects = ['glorp']
+    g = b.objects[0]; B = bmesh.new(); B.from_mesh(g.data); B.verts.ensure_lookup_table(); vu = set(); gard = None
+    for v_ in B.verts:
+        if v_ in vu: continue
+        pile, part = [v_], []
+        while pile:
+            k = pile.pop()
+            if k not in vu: vu.add(k); part.append(k); pile += [e.other_vert(k) for e in k.link_edges]
+        if len(part) == 26 and max(k.co.y for k in part) < 1 and max(k.co.y for k in part) - min(k.co.y for k in part) > .5: gard = set(part)
+    bmesh.ops.delete(B, geom=[k for k in B.verts if k not in gard], context='VERTS'); me = D.meshes.new('chh'); B.to_mesh(me); B.free(); h = lie(O.new('chh', me), SKIN); [setattr(f, 'use_smooth', True) for f in me.polygons]; k = h.modifiers.new('s', 'SUBSURF'); k.levels = k.render_levels = 3; fige(h); P.append(h)
+    or_ = [cyl('cho', (s * .30, -.06, .14), (s * .46, -.05, .54), .215, m, 32, .015) for s in (1, -1) for m in (POIL, W('oreille', (.20, .20, .07), rug=.8))]
+    for i, o in enumerate(or_): o.scale = (1, .42, 1) if i % 2 == 0 else (.68, .30, .82); o.location.y -= .055 * (i % 2)
+    P += or_ + [cable('cha', [(s * .17, -.26, .26), (s * .20, -.30, .46), (s * .26, -.31, .66)], .022, POIL) for s in (1, -1)]
+    def boule_(p, e, m): me = D.meshes.new('chb'); B = bmesh.new(); bmesh.ops.create_uvsphere(B, u_segments=28, v_segments=18, radius=1); B.to_mesh(me); B.free(); [setattr(f, 'use_smooth', True) for f in me.polygons]; o = lie(O.new('chb', me), m); o.location = p; o.scale = e; return o
+    P += [boule_((s * .26, -.31, .69), (.055, .055, .055), POIL) for s in (1, -1)]; yeux = [boule_(p, (.082, .03, .046), OEIL) for p in ((-.172, -.672, -.18), (.225, -.655, -.18))]
+    for o, a, r in zip(yeux, (-.33, .37), (.16, -.16)): o.rotation_euler = (-.25, r, a)
+    P += yeux; pup = [boule_(p, (.013, .012, .038), noirp) for p in ((-.179, -.699, -.189), (.235, -.681, -.189))]; P += pup; nz = W('nez', (.085, .060, .020), rug=.4); P += [boule_((.032, -.752, -.335), (.050, .034, .030), nz)] + [cable('chm', [(.032, -.758, -.365), (.032 + s * .012, -.742, -.412), (.032 + s * .06, -.722, -.436), (.032 + s * .115, -.695, -.462)], .008, nz) for s in (1, -1)] + [cable('chm', [(.032 + s * .16, -.70, -.33 + k * .04), (.032 + s * .36, -.69, -.31 + k * .09), (.032 + s * .58, -.60, -.33 + k * .13)], .0024, D.materials['R_plastiqueblanc']) for s in (1, -1) for k in (-1, 0, 1)]; te = O.new('chtete', None); sc.collection.objects.link(te); ra = O.new('chat', None); sc.collection.objects.link(ra)
+    for o in P[1:]: o.parent = te
+    pelage(co, 9000, .075); pelage(h, 8000, .055, (((-.172, -.672, -.18), .10), ((.225, -.655, -.18), .10), ((.032, -.74, -.36), .07))); te.parent = ra; co.parent = ra; te.scale = (.84,) * 3; te.rotation_euler = (0, 0, math.pi / 2); te.location = (.84, 0, 1.86); return dict(tout=P, racine=ra, tete=te, yeux=yeux, pup=pup)
+def clone(c):
+    N_ = {o: o.copy() for o in (*c['tout'], c['racine'], c['tete'])}
+    for o, n in N_.items(): sc.collection.objects.link(n); n.parent = N_.get(o.parent)
+    return dict(tout=[N_[o] for o in c['tout']], racine=N_[c['racine']], tete=N_[c['tete']], yeux=[N_[o] for o in c['yeux']], pup=[N_[o] for o in c['pup']])
+CHATS = [chat_()]; CHATS += [clone(CHATS[0]) for _ in range(4)]
+def place(c, x, y, z=0, r=0, s=1.0, tx=0, ty=0, h=1.0, tete=(0, 0, 0)):
+    """r : ou il regarde (0 = la camera) ; h : ecrasement vertical ; tx, ty : inclinaison"""
+    e = c['racine']; e.location = y3(x, y, z); e.rotation_euler = (tx, ty, r - math.pi / 2); e.scale = (s / math.sqrt(h), s / math.sqrt(h), s * h); c['tete'].rotation_euler = (tete[0], tete[1], math.pi / 2 + tete[2])
+CX, CY, CR, CS = .1, -1.0, .24, 1.25   # sa place au milieu du local
+def local_sport(chat=False, lum=True, trou=False, noir=False):
+    cache(*SPL, v=not lum); cache(MURP, v=trou); cache(MURT, *GRAV, v=not trou); [cache(*c['tout'], v=not (chat and i == 0)) for i, c in enumerate(CHATS)]; place(CHATS[0], CX, CY, r=CR, s=CS)
+    cache(*SPORT, v=False)
+    if noir: cache(*SPORT, MURP, *CHATS[0]['tout']); cache(*CHATS[0]['yeux'], *CHATS[0]['pup'], v=False)
+    for o, p in zip(CHATS[0]['yeux'] + CHATS[0]['pup'], 'yypp'): o.scale = [(.100, .036, .056), (.015, .014, .046), (.125, .045, .082), (.020, .03, .072)][(p == 'p') + 2 * noir]; o.data.materials[0] = noirp if p == 'p' else LUEUR if noir else OEIL
+    bg.inputs[1].default_value = 0 if noir else .9
+
+# --- la boite de nuit : boule a facettes, projecteurs, chats en serie.  124 images, 4 par temps (150 a la minute)
+def boite_de_nuit():
+    me = D.meshes.new('dq'); B = bmesh.new(); bmesh.ops.create_uvsphere(B, u_segments=26, v_segments=16, radius=.62); B.to_mesh(me); B.free(); o = lie(O.new('dqb', me), W('facettes', (.9, .92, .95), rug=.08, met=1)); o.location = y3(0, -.4, 7.2); cyl('dq', y3(0, -.4, 7.8), y3(0, -.4, 8.6), .03, noirp, 8)
+    l = lampe('dqp', 'POINT', y3(0, -.4, 6.4), 2600, (1, 1, 1), taille=.02); l.data.use_nodes = True; t = l.data.node_tree; e = t.nodes['Emission']; c = t.nodes.new('ShaderNodeTexCoord'); m = t.nodes.new('ShaderNodeMapping'); m.name = 'tourne'; q = t.nodes.new('ShaderNodeTexVoronoi'); q.inputs['Scale'].default_value = 7; q.inputs['Randomness'].default_value = .35; k = t.nodes.new('ShaderNodeMath'); k.operation = 'LESS_THAN'; k.inputs[1].default_value = .20; t.links.new(c.outputs['Normal'], m.inputs[0]); t.links.new(m.outputs[0], q.inputs['Vector']); t.links.new(q.outputs['Distance'], k.inputs[0]); t.links.new(k.outputs[0], e.inputs['Strength'])
+    for i in range(6):
+        m = D.materials.new(f'R_faisceau{i}'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); a, e, x, u = [t.nodes.new('ShaderNode' + n) for n in ('BsdfTransparent', 'Emission', 'AddShader', 'OutputMaterial')]; e.inputs[1].default_value = .032; t.links.new(a.outputs[0], x.inputs[0]); t.links.new(e.outputs[0], x.inputs[1]); t.links.new(x.outputs[0], u.inputs[0]); p = y3(-6 + i * 2.4, (2.9, -3)[i % 2], 8.3); lampe(f'dqs{i}', 'SPOT', p, 4200, (1, 1, 1), y3(0, 0, 0), .1, 26, .3); f = cyl(f'dqf{i}', (0, 0, 0), (0, 0, -11), .04, m, 28, 1.9); f.visible_shadow = False; bm = f.data; [setattr(q, 'co', q.co + Vector((0, 0, 0))) for q in bm.vertices]
+    lampe('dql', 'AREA', y3(0, -8.5, 6.5), 260, (1, 1, 1), y3(0, 0, 1.5), 4); lampe('dqk', 'SPOT', y3(1.5, -9, 7.5), 2300, (1, .98, .86), y3(0, 0, 0), .3, 22, .5)
+DISCO = nouveaux(boite_de_nuit); cache(*DISCO); FINDANSE = 124
+def danse(f):
+    """tout regler pour l'image f"""
+    H_ = lambda h, s=1, v_=1: colorsys.hsv_to_rgb(h % 1, s, v_); b = f / 4; te = int(b); club = f >= 8; sin, cos, pi = math.sin, math.cos, math.pi; K = CHATS; rnd = random.Random(f)
+    local_sport(chat=True); cache(*DISCO, v=not club); cache(*SPL, v=club); bg.inputs[1].default_value = .4; ang = 3 * pi * (f / 8) ** 2 if f < 8 else 3 * pi + (f - 8) * 1.15
+    if club:
+        for i in range(6):
+            c = H_(te * .19 + i * .17); l = O[f'dqs{i}']; l.data.color = c; cible = y3(4.2 * sin(b * 1.1 + i * 1.7), -.5 + 2.6 * cos(b * .9 + i * 2.3), 0); q = (cible - l.location).to_track_quat('-Z', 'Y'); l.rotation_quaternion = q; l.data.energy = 3600 * (1.4 if f % 4 == 0 else .7); fa = O[f'dqf{i}']; fa.rotation_quaternion = q; fa.location = l.location + q @ Vector((0, 0, -5.5)); D.materials[f'R_faisceau{i}'].node_tree.nodes['Emission'].inputs[0].default_value = (*c, 1)
+        O['dqp'].data.node_tree.nodes['tourne'].inputs['Rotation'].default_value = (.2, .1, f * .11); O['dqp'].data.color = H_(te * .19 + .5, .35); O['dqb'].rotation_euler = (0, 0, f * .11); O['dql'].data.color = H_(te * .19 + .33, .75); O['dql'].data.energy = 130 * (1.6 if f % 4 == 0 else .75)
+    saut = abs(sin(pi * b)); h = 1 + .13 * cos(2 * pi * b) if club else 1
+    for i, (o, p) in enumerate(zip(SBAL, SBAL0)): o.location = p + Vector((0, 0, (.9 + .3 * i) * abs(sin(pi * (b + i * .33))) if club else 0)); 
+    vue = [(0, -9.9, 4.2), (.05, 2.5, 2.75), 24, 0]
+    if f < 8: q = f / 8; vue = [(0, -9.9 + 2.6 * q, 4.2 - .9 * q), (.08, 2.5 - 2 * q, 2.75 - .6 * q), 24 + 4 * q, 0]; place(K[0], CX, CY, 0, CR + ang, CS)
+    elif f < 32: place(K[0], CX, CY, .3 * saut, CR + ang, CS, h=h, tx=.10 * sin(pi * b)); vue = [(2.6 * sin(f * .13), -7.0, 2.7), (.1, -.8, 1.9), 26, .05 * sin(pi * b / 2)]
+    elif f < 64:
+        place(K[0], CX, CY, .22 * saut, CR + ang, CS, h=h, tete=(.18 * sin(pi * b), 0, 0)); k = (f - 32) // 4 % 4
+        vue = [[(.1, -5.0, 2.7), (.1, -1, 2.15), 42, .16], [(-2.5, -3.9, .45), (.05, -.8, 1.9), 22, -.14], [(.1, -2.4, 7.6), (.1, -.8, 0), 22, f * .1], [(2.3, -4.3, 1.4), (.1, -1, 1.9), 28, .12]][k]
+        if k == 0: place(K[0], CX, CY, .10 * saut, .55 * sin(pi * b * 2) + (2 * pi * (f % 4) / 4 if f % 8 > 3 else 0), CS, h=h, tete=(0, .30 * sin(pi * b), 0))
+    elif f < 96:
+        a = 2 * pi * (f - 64) / 16; x, y, z = .1 + 2.1 * cos(a), -1.6 + 1.6 * sin(a), 1.3 * saut
+        if f >= 80: q = (f - 80) / 16; P = ((-1.6, -2.4, 0), (-4.8, 1.0, 2.45), (-4.8, 1.0, 2.45), (.2, .6, 0), (5.0, 1.6, 3.0), (5.0, 1.6, 3.0), (1.6, -2.6, 0), (CX, CY, 0)); i = min(6, int(q * 7)); u = q * 7 - i; x, y, z = (P[i][k] + (P[i + 1][k] - P[i][k]) * u for k in range(3)); z += 1.1 * sin(pi * u)
+        place(K[0], x, y, z, ang, CS, h=h); vue = [(1.2 * sin(f * .1), -9.6, 4.6), (0, 0, 2.5), 22, .05 * sin(pi * b)]
+    elif f < 112:
+        for i, x in enumerate((-2.5, -1.2, .1, 1.4, 2.7)): cache(*K[i]['tout'], v=False); place(K[i], x, -1.3 + .5 * (i % 2), .5 * abs(sin(pi * (b + i * .25))), (1 if i % 2 else -1) * ang + i, 1.0, h=1 + .13 * cos(2 * pi * b + i))
+        vue = [(-1.5 + 3 * (f - 96) / 16, -7.6, 2.5), (.1, -1, 1.8), 24, .06 * sin(pi * b)]
+    else:
+        q = min(1, (f - 112) / 6); y = CY - 2.0 * q; x = CX; z = .2 * saut; s = CS
+        if f >= 118: u = (f - 117) / 6; y += (3.3 - y) * u ** 1.4; x += (TX - x) * u; z = .5 * sin(pi * u); s = CS * (1 + .15 * u)
+        place(K[0], x, y, z, CR + ang * 1.7, s, tx=.25 * sin(ang)); g = rnd.uniform; vue = [(g(-.06, .06), -9.9, 4.2 + g(-.05, .05)), (.05, 2.5, 2.75), 24, g(-.02, .02)]
+    p = Vector(K[0]['racine'].location) if not 96 <= f < 112 else y3(.1, -1.1, 0); k = O['dqk']; k.location = Vector((y3(*vue[0]).x + 1.2, y3(*vue[0]).y - .3, min(7.9, vue[0][2] + 3.2))); k.rotation_quaternion = (p + Vector((0, 0, 1.3)) - k.location).to_track_quat('-Z', 'Y'); k.data.spot_size = math.radians(48 if 96 <= f < 112 else 26); k.data.energy = 38 * (p - k.location).length_squared * (1.25 if f % 4 == 0 else 1)
+    cam.location = y3(*vue[0]); cam.rotation_mode = 'QUATERNION'; cam.rotation_quaternion = (y3(*vue[1]) - y3(*vue[0])).to_track_quat('-Z', 'Y') @ Matrix.Rotation(vue[3], 4, 'Z').to_quaternion(); cam.data.lens = vue[2]; cam.data.dof.use_dof = False
+SBAL0 = [o.location.copy() for o in SBAL]
+
 # --- le petit matin
 def ciel(jour):
     e = rp.color_ramp.elements; N_ = ((.030, .042, .075), (.015, .024, .052), (.004, .007, .019)); J__ = ((1.0, .50, .22), (.62, .44, .42), (.16, .26, .46))
@@ -789,7 +972,7 @@ Vue('postit', PC + nn * 1.25 + Vector((0, 0, .22)) - gd * .1, PC + Vector((0, 0,
 Vue('telephone', (16.72, 5.45, 2.02), (15.68, 5.72, .99), 45, sun=sal, expo=.6, dof=TELE)
 Vue('fenetre', (-9.6, 5.2, 4.2), (-9.3, 40, -3.2), 22, {'saut': [(-15.3, 11.6, 1.6), (-5.2, 11.6, 6.9)]}, sun=sal, expo=.9)
 Vue('chute', (6, 74, 4), (6.5, 88, -30), 20, sun=((-.2, .3, -.9), .5), expo=1.0)
-Vue('couloir', (44, -12, 15), (165, -11.5, 13.5), 21, {'profs': ['Cube.309_Cube.337'], 'cour': ['Object004.001'], 'digicode': [DIGI, 'Cube.309_Cube.001'], 'casier': ['casier', 'casier.005', 'casier_o'], 'plan': [PLAN], 'local': [PLOC]}, sun=((-.1, .8, -.6), 0), expo=.2)
+Vue('couloir', (44, -12, 15), (165, -11.5, 13.5), 21, {'profs': ['Cube.309_Cube.337'], 'cour': ['Object004.001'], 'digicode': [DIGI, 'Cube.309_Cube.001'], 'casier': ['casier', 'casier.005', 'casier_o'], 'plan': [PLAN], 'local': [PLOC], 'sport': [PSPO]}, sun=((-.1, .8, -.6), 0), expo=.2)
 PROFZ = {'liege': ['p_liege'], 'coffre': COF, 'frigo': ['p_frigo'], 'carton': ['ca_et', 'ca'], 'banquette': ['p_matel']}; prof = dict(sun=((0, 0, -1), 0)); on = lambda e: (lambda: (cache(*C0, v=e), cache(*C1, VOY, *LM, v=not e)))
 Vue('profs_off', (196, -436, 19), (166, -478, 9), 27, {'cafe': ['espresso_machine_Mesh'], 'prise': [MU, *C0[1:]], **PROFZ}, on(False), expo=.3, **prof)
 Vue('profs_on', (196, -436, 19), (166, -478, 9), 27, {'cafe': ['espresso_machine_Mesh'], 'prise': [MU], **PROFZ}, on(True), expo=.3, **prof)
@@ -815,7 +998,7 @@ Vue('rue', R_ + v((-4, -33, 6.5)), R_ + v((-4, 20, 9.9)), 21, sun=((-.35, -.8, -
 Vue('pc', (19.0, 5.75, 3.15), (15.45, 6.72, 1.24), 35, {'prise': [(15.0, 5.9, .96), (16.4, 8.4, 2.3)]}, sun=sal, expo=.9)
 Vue('pc_on', (19.0, 5.75, 3.15), (15.45, 6.72, 1.24), 35, {'ecran': [ECR2]}, lambda: ordi(True), sun=sal, expo=.9)
 for n, g in (('carton', False), ('carton_vide', True)): Vue(n, h3(1.2, -9.2, 8.4), h3(.1, -.1, 1.1), 40, {'tour': TOURC}, (lambda g=g: cache(*TOURC, v=g)), **nul)
-for n, g in (('frigo', False), ('frigo_vide', True)): Vue(n, i3(-.4, -13.5, 1.6), i3(0, 0, .35), 36, {'souris': MOUS}, (lambda g=g: cache(*MOUS, v=g)), **nul)
+for n, g, k in (('frigo', False, False), ('frigo_vide', True, False), ('frigo_c', False, True), ('frigo_vide_c', True, True)): Vue(n, i3(-.4, -13.5, 1.6), i3(0, 0, .35), 36, {'souris': MOUS, 'canette': CANE}, (lambda g=g, k=k: (cache(*MOUS, v=g), cache(*CANE, v=k))), **nul)
 for n, g in (('casier', False), ('casier_vide', True)): Vue(n, j3(-1.6, -13.2, 1.0), j3(.1, 1, -.2), 36, {'cable': CABL}, (lambda g=g: cache(*CABL, v=g)), **nul)
 Vue('banquette', (158, -451, 17), (137.5, -468.5, 7.2), 31, {'lit': ['p_matel', 'p_couss']}, on(False), expo=.75, **prof)
 Vue('banquette_jour', (158, -451, 17), (137.5, -468.5, 7.2), 31, {}, lambda: (on(False)(), cache(JP, v=False)), expo=.75, **prof)
@@ -848,6 +1031,10 @@ Vue('corrige', q3(.3, -6.4, 13.2), q3(.4, -.1, 0), 34, {'dossier': [(Q_.x - 3.3,
 q = Z['profs_off']; Vue('surpris', *q[:3], {}, lambda: (on(False)(), sorti(True), cache(*DPR, v=False)), *q[5:])
 for i in range(4): Vue('rideaux' if i == 3 else f'rid{i}', (44, -12, 15), (165, -11.5, 13.5), 21, {}, (lambda i=i: rideaux(i)), sun=((-.1, .8, -.6), 0), expo=.45)
 
+# le local de sport
+NT = 14; ZT = (.36, .40, .69, 1.0)   # images du tour, et zone de l'ecran ou il se passe
+spv = (y3(0, -9.9, 4.2), y3(.05, 2.5, 2.75), 24)
+for n, k in (('sport', {}), ('sport_chat', dict(chat=True)), ('sport_yeux', dict(chat=True, lum=False, noir=True)), ('sport_tour', dict(chat=True)), ('sport_trou', dict(trou=True))): Vue(n, *spv, {'chat': CHATS[0]['tout']} if k.get('chat') else {'trou': [tuple(y3(TX - .95 * TS, 3.5, 0)), tuple(y3(TX + .95 * TS, 3.5, 3.6 * TS))]} if k else {}, (lambda k=k: local_sport(**k)), **nul)
 for n in TAB: Vue('tableau_' + n, M_ + v((0, -21.8, .1)), M_ + v((0, 0, -.1)), 35, {'jouer': coin(130, 650, 810, 860), 'aide': coin(130, 880, 990, 1005), 'credits': coin(130, 1030, 580, 1150)} if n == 'menu' else {}, (lambda n=n: montre(n)), sun=((.36, .88, -.42), 2.6), expo=.35)
 
 # ================================================================ rendu
@@ -886,5 +1073,13 @@ for n in Z:
             for t in MOL: t.data.body = str(ch)
             rend(n, f'cadenas_{ch}')
             if BR and ch: break
+    elif n == 'sport_tour':   # le chat fait un tour sur lui-meme : seul le tour du chat est rendu
+        r_ = sc.render; r_.use_border = True; r_.border_min_x, r_.border_max_x, r_.border_min_y, r_.border_max_y = ZT[0], ZT[2], 1 - ZT[3], 1 - ZT[1]
+        for i in range(1, NT): cr = CR; CR = cr + 2 * math.pi * (1 - math.cos(math.pi * i / NT)) / 2; rend(n, f'tour_{i:02d}'); CR = cr
+        r_.use_border = False
     else: rend(n)
+if 'danse' in QUI or not QUI:   # "images=0-61" pour n'en faire qu'une partie
+    im_ = next((a[7:].split('-') for a in ARG if a.startswith('images=')), (0, FINDANSE - 1)); GARDE = {*SPORT, *GRAV, MURP, MURT, *SPL, *DISCO, *[o for c in CHATS for o in (*c['tout'], c['racine'], c['tete'])], cam}; cache(*[o for o in O if o not in GARDE]); sc.render.resolution_percentage = 34; c.samples = 24 if BR else 56; sc.view_settings.exposure = .25; sc.render.use_persistent_data = True
+    for f in range(int(im_[0]), int(im_[1]) + 1):
+        if not BR or f % 9 == 0: danse(f); sc.render.filepath = f'{OUT}/danse_{f:03d}.png'; bpy.ops.render.render(write_still=True); print('DANSE', f, flush=True)
 json.dump(J, open(fj, 'w'), indent=1)
