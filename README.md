@@ -107,6 +107,7 @@ python regler_moteur.py ../../moteur
 - Le voile affiché entre deux scènes est noir au lieu de blanc (épilepsie).
 - La molette de la souris ne zoome plus.
 - Une transition ajoute ou retire ses évènements à chaque passage, et plus seulement au premier. La flèche de retour s'en sert pour ramener à l'endroit précédent dans les lieux qui ont deux entrées (voir `r` dans `construire.py`).
+- Le son d'une animation (`snd` dans `film`) s'entend. Il était réglé en « son 3D », hors de portée, et coupé dès que l'animation avait une image de fin.
 - L'introduction est jouée par `IntroVermisel.cs`, compilé dans `Vermisel3D.Introduction.Jeu.dll` : le jeu charge derrière la vidéo, et le bouton « PASSER » apparaît quand il est prêt.
 
 ### L'introduction
@@ -168,6 +169,8 @@ Les sons du local de sport sont fabriqués par `chanson.py` :
 ```
 python chanson.py ../../jeu
 ```
+
+La musique de la danse du chat (`uiia.wav`) est une composition originale, calée sur les images de `danse` dans `rendu.py`. Pour en mettre une autre, remplacer `jeu/Sounds/uiia.wav` : la danse dure 12,4 s, la boîte de nuit s'allume à 0,7 s, les gros plans commencent à 3,1 s, les cinq chats arrivent à 9,5 s et le chat fonce dans le mur à 11,8 s.
 
 ---
 

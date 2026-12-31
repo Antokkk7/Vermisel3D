@@ -3244,7 +3244,7 @@
    "RepeatText": false,
    "SceneType": 0,
    "Sonar": false,
-   "StartText": "Il n'y a plus personne dans le collège...\nPour remonter au 2nd étage, l'escalier est derrière moi.",
+   "StartText": "Il n'y a plus personne dans le collège...\nPour remonter au 2nd étage, l'escalier principal est derrière moi.",
    "TextAreas": [],
    "id": 18
   },

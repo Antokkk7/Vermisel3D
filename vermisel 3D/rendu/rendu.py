@@ -228,10 +228,10 @@ for x in (-10.2, 9.9): lampe('c_f', 'AREA', (x, 11.3, 4.2), 60, BLEU, (x, 0, 0),
 boite('k_plaf', (35, -110, 33), (240, 60, 34), plafond)
 for x in (62, 92, 122, 150): boite('k_neon', (x - 7, -16, 32.2), (x + 7, -13.5, 32.9), W(f'kn{x}', (.7, .85, 1), emi=9 if x == 122 else 0), .1)
 for i in range(6): boite('casier', (98.5 + i * 3.1, 11.4, .4), (101.4 + i * 3.1, 14.9, 15.4), (W('cas1', (.08, .22, .28), rug=.35, met=.3), W('cas2', (.30, .11, .06), rug=.35, met=.3))[i % 2], .15); [boite('casf', (99.2 + i * 3.1, 11.3, 12.4 + j * .5), (100.7 + i * 3.1, 11.42, 12.6 + j * .5), noirp) for j in range(3)]; boite('casp', (100.6 + i * 3.1, 11.1, 7.2), (100.95 + i * 3.1, 11.4, 8.4), acier, .05)
-panneau('k_cdi', (89.7, 13.6, 20), 8, 3.4, (0, -1, 0), image('cdi', 'cdi')); lo, hi = bbox(O['Cube.309_Cube.001'])
+boite('k_cdi', (85.6, 14.8, 18.2), (93.8, 15.2, 21.8), noirp, .04); panneau('k_cdi', (89.7, 14.79, 20), 8, 3.4, (0, -1, 0), image('cdi', 'cdi')); lo, hi = bbox(O['Cube.309_Cube.001'])
 SORT = (166.0, -4.2, 22.4); nS = Vector((44 - 166, -12 + 4, 0)).normalized(); boite('k_sort', (SORT[0] + .3, SORT[1] - 5, 20.6), (SORT[0] + 1.3, SORT[1] + 5, 24.2), noirp, .1); panneau('k_sortp', Vector(SORT), 9.6, 3.3, nS, image('sortie', 'sortie', emi=5)); lampe('k_lv', 'POINT', (160, -8, 20), 5200, VERT, taille=2)
 DIGI = boite('digimur', (158.8, -8.2, 8.0), (159.5, -5.6, 12), acier, .1); boite('digiled', (158.6, -7.1, 11.2), (158.85, -6.7, 11.6), W('ledr', (1, .05, .03), emi=30)); lampe('k_led', 'POINT', (157, -7, 11), 160, (1, .1, .05), taille=.3)
-panneau('k_cour', (133.9, -39.4, 22.5), 8, 3.2, (0, 1, 0), image('cour', 'cour')); panneau('k_local', (86.5, -39.2, 22.4), 8, 3.4, (0, 1, 0), image('local', 'local'))
+panneau('k_cour', (133.9, -39.4, 22.5), 8, 3.2, (0, 1, 0), image('cour', 'cour')); panneau('k_local', (86.5, -39.2, 22.4), 8, 3.4, (0, 1, 0), image('local', 'local')); [boite('k_dos', (x - 4.1, -39.8, z - h), (x + 4.1, y - .01, z + h), noirp, .04) for x, y, z, h in ((133.9, -39.4, 22.5, 1.7), (86.5, -39.2, 22.4, 1.8), (111.85, -39.3, 22.45, 1.7))]   # les panneaux sont fixes au mur
 for i, x in enumerate((112.4 + 7, 44, 72)): panneau('k_aff', (x if i else 122.5, 14.9 if i else 11.0, 14), 6, 8.4, (0, -1, 0), image(f'kaff{i}', f'affiche{i}'))
 lampe('k_l1', 'AREA', (122, -14.7, 32), 9000, (.72, .86, 1), (122, -14.7, 0), 10); lampe('k_l2', 'AREA', (60, -10, 31), 1700, (.72, .86, 1), (70, -5, 0), 14)
 for x in (86.5, 111.8, 133.7, 65): lampe('k_f', 'SPOT', (x, -75, 38), 60000, BLEU, (x + 3, -12, 0), 3, 32, .3)
@@ -603,7 +603,8 @@ def souris(c, s, r=0, fil=None):
     if fil: P.append(cable('so', fil, .018, noirp))
     for p in P: p.parent = e
     e.location = c; e.scale = (s,) * 3; e.rotation_euler = (0, 0, r); return P
-REP = tour((14.98, 6.18, .96), .47, r=.05) + souris((15.8, 7.72, .96), .42, .1, [(-.3, 0, .1), (-.8, .1, .03), (-1.5, -.3, .03), (-2.3, -.9, .03)]) + [cable('c_brc', [(14.6, 6.2, 1.2), (14.55, 6.6, 1.0), (15.0, 6.62, .98), (15.95, 6.05, .98), (16.21, 6.42, 1.2)], .03, noirp), cyl('c_brf', (16.21, 6.42, 1.05), (16.21, 6.42, 1.2), .06, noirp, 20, .045), ECR2]
+REP = tour((14.98, 6.18, .96), .47, r=.05) + souris((15.95, 7.70, .96), .42, .1) + [cable('so_fil', [(15.83, 7.688, 1.0), (15.74, 7.70, .972), (15.70, 7.86, .972), (15.80, 7.99, .972), (15.74, 8.12, .972), (15.66, 8.215, .974), (15.64, 8.25, .93), (15.64, 8.26, .3)], .0085, noirp),   # le fil passe par-dessus le bord du bureau
+    cable('c_brc', [(14.6, 6.2, 1.2), (14.55, 6.6, 1.0), (15.0, 6.62, .98), (15.95, 6.05, .98), (16.21, 6.42, 1.2)], .03, noirp), cyl('c_brf', (16.21, 6.42, 1.05), (16.21, 6.42, 1.2), .06, noirp, 20, .045), ECR2]
 def ordi(e): cache(*REP, v=not e)
 ordi(False)
 # --- salle des profs : banquette avec coussin et plaid, carton du materiel informatique

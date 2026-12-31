@@ -184,7 +184,7 @@ def panneau_escalier():
     """le panneau suspendu du couloir : l'escalier est derriere le joueur (fleche de demi-tour)"""
     im = Image.new('RGB', (1200, 420), (32, 44, 66)); d = ImageDraw.Draw(im); c, j = (235, 235, 235), (245, 214, 120); d.rectangle((14, 14, 1185, 405), outline=c, width=8)
     d.arc((90, 80, 290, 280), 180, 360, fill=j, width=38); d.line((271, 178, 271, 340), fill=j, width=38); d.line((109, 178, 109, 262), fill=j, width=38); d.polygon([(40, 250), (178, 250), (109, 350)], fill=j)
-    d.text((360, 140), 'ESCALIER', font=F('arialbd', 150), fill=c, anchor='lm'); d.text((364, 300), 'vers le 2nd étage', font=F('arialbd', 92), fill=j, anchor='lm'); im.save(f'{OUT}/versescalier.png')
+    d.text((360, 134), 'ESCALIER', font=F('arialbd', 136), fill=c, anchor='lm'); d.text((360, 286), 'PRINCIPAL', font=F('arialbd', 136), fill=c, anchor='lm'); im.save(f'{OUT}/versescalier.png')
 def panneaux_salles():
     panneau_escalier(); etiquette('versrdc', 'REZ-DE-CHAUSSÉE \u25bc', 1100, 240, (32, 44, 66), (235, 235, 235), 90)
     m, c = (32, 44, 66), (235, 235, 235); j, n = (240, 196, 30), (20, 20, 20)
