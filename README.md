@@ -40,6 +40,8 @@ Ce jeu sert de prototype pour tester des mécaniques simples de game design mais
 | `moteur/` | Le moteur SEGMent, sans aucun fichier du jeu |
 | `vermisel 3D/` | Les sources 3D (scène Blender, modèles, textures) |
 | `vermisel 3D/rendu/` | Les scripts qui fabriquent les images, les GIF, les sons et `Game.segment` |
+| `vermisel 3D/intro/` | Les scripts qui fabriquent la vidéo d'introduction |
+| `vermisel 3D/moteur/` | Le script qui adapte le moteur au jeu |
 | `vermisel 3D/originaux/` | Les visuels, les sons MP3, l'écran de chargement et le `Game.segment` de la première version |
 | `Vermisel3D.bat` | Lance le moteur sur le dossier `jeu/` |
 
@@ -55,7 +57,7 @@ Pour lancer le jeu, exécuter :
 
 Ne pas lancer `moteur/SEGMent.exe` directement : il ne trouverait pas le jeu.
 
-La touche Échap passe la vidéo d'introduction. Pendant la partie, elle propose de quitter le jeu.
+Le jeu charge pendant l'introduction. Dès qu'il est prêt, le bouton « PASSER » (ou la touche Échap) permet de la passer. Pendant la partie, Échap propose de quitter le jeu.
 
 ---
 
@@ -95,10 +97,28 @@ Le jeu ne doit contenir ni flash blanc ni image qui clignote. La fonction `flash
 
 ### Les réglages du moteur
 
-Deux réglages du moteur (dossier `moteur/SEGMent_Data/`) ont été changés pour ce jeu. Ils sont à refaire si on remplace le moteur par une autre version :
+Le moteur du dossier `moteur/` est adapté au jeu par `vermisel 3D/moteur/regler_moteur.py`. Le script est à relancer si on remplace le moteur (il est prévu pour cette version de SEGMent) :
 
-- `level1`, octets 35532 à 35547 : la couleur du voile `FadeInOutImage`, affiché entre deux scènes, est noire au lieu de blanche (épilepsie).
-- `globalgamemanagers`, octets 5392 à 5395 : la sensibilité de l'axe `Mouse ScrollWheel` vaut 0 au lieu de 0,1, pour que la molette ne zoome pas.
+```
+python regler_moteur.py ../../moteur
+```
+
+- Le voile affiché entre deux scènes est noir au lieu de blanc (épilepsie).
+- La molette de la souris ne zoome plus.
+- L'introduction est jouée par `IntroVermisel.cs`, compilé dans `Vermisel3D.Introduction.Jeu.dll` : le jeu charge derrière la vidéo, et le bouton « PASSER » apparaît quand il est prêt.
+
+### L'introduction
+
+La vidéo `jeu/Videos/Intro.mp4` est fabriquée par les scripts de `vermisel 3D/intro/`. Avec `PERSOS` et `IMAGES` deux dossiers temporaires (la première commande est à lancer quatre fois : `jour`, `dir`, `chat` et `camion`) :
+
+```
+blender -b --disable-autoexec "../Classe/salle de classe.blend" -P persos.py -- PERSOS jour
+python intro.py PERSOS IMAGES
+python intro.py PERSOS IMAGES controle
+blender -b --factory-startup -P video.py -- IMAGES ../../jeu/Videos/Intro.mp4
+```
+
+`controle` vérifie qu'il n'y a pas de flash. L'introduction n'a pas de son pour l'instant : pour ajouter une musique, donner un fichier son à la fin de la dernière commande.
 
 ### L'ascenseur
 

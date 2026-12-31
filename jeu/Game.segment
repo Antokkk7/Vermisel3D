@@ -18714,7 +18714,7 @@
    "RepeatText": false,
    "SceneType": 0,
    "Sonar": false,
-   "StartText": "La voisine d'en face a compris mon SOS !\n« Allô, les pompiers ? Il y a quelqu'un au collège ! »\n« Accroche-toi, petit, on descend par la grande échelle. »",
+   "StartText": "La voisine d'en face a compris mon SOS !\n« Allô, les pompiers ? Il y a quelqu'un au collège ! »\n« Accrochez-vous, on descend par la grande échelle. »",
    "TextAreas": [],
    "id": 119
   },
@@ -19918,7 +19918,7 @@
    "RepeatText": true,
    "SceneType": 0,
    "Sonar": false,
-   "StartText": "Le dossier était relié à une alarme. Vingt minutes plus tard...\n« Tiens, tiens. On révise, un vendredi à minuit ? »\n« Pose ce corrigé. Lundi, 8h, dans mon bureau. Avec tes parents. »",
+   "StartText": "Le dossier était relié à une alarme. Vingt minutes plus tard...\n« Tiens, tiens. Le vacataire. Un vendredi, à minuit. »\n« Pose ce corrigé. Et lundi, inutile de revenir. »",
    "TextAreas": [],
    "id": 126
   },
@@ -19960,7 +19960,7 @@
    "RepeatText": true,
    "SceneType": 2,
    "Sonar": false,
-   "StartText": "Je suis sorti du collège... mais entre deux parents furieux.\nEt zéro au contrôle. Je n'avais même pas eu le temps de lire !",
+   "StartText": "Je suis sorti... mais je n'y travaille plus.\nJe n'avais même pas eu le temps de lire !",
    "TextAreas": [],
    "id": 127
   },
@@ -29528,7 +29528,7 @@
    "RepeatText": false,
    "SceneType": 0,
    "Sonar": false,
-   "StartText": "« Livraison de nuit ! Cent kilos de vermicelles ! »\n« Un élève ?! À cette heure-ci ? »\n« Bouge pas, petit : j'appelle tes parents. »",
+   "StartText": "« Livraison ! Cent kilos de vermicelles ! »\n« Un prof ?! À cette heure-ci ? »\n« Bon, poussez-vous, je suis pressé. »",
    "TextAreas": [],
    "id": 182
   },
