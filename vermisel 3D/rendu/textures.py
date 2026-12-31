@@ -104,7 +104,7 @@ def cantine():
     im.save(f'{OUT}/cantine.png')
 def plan():
     im = papier(1000, 1400, (240, 240, 234)); d = ImageDraw.Draw(im); d.rectangle((0, 0, 1000, 170), fill=(8, 120, 52)); d.text((500, 85), "PLAN D'ÉVACUATION", font=F('arialbd', 78), fill='white', anchor='mm'); m = (52, 58, 70); v = (20, 160, 70)
-    for x0, y0, x1, y1, t in ((70, 1000, 330, 1230, 'B12'), (400, 1130, 640, 1230, 'B11'), (70, 760, 270, 930, 'WC'), (740, 830, 930, 1230, 'COUR'), (420, 560, 640, 760, 'PROFS'), (70, 240, 270, 690, 'CDI'), (420, 240, 640, 390, 'LOCAL')): d.rectangle((x0, y0, x1, y1), fill=(222, 226, 228), outline=m, width=8); d.text(((x0 + x1) / 2, (y0 + y1) / 2), t, font=F('arialbd', 46), fill=m, anchor='mm')
+    for x0, y0, x1, y1, t in ((70, 1000, 330, 1230, 'ESCALIER'), (400, 1130, 640, 1230, 'SPORT'), (70, 760, 270, 930, 'CDI'), (740, 830, 930, 1230, 'COUR'), (420, 560, 640, 760, 'CANTINE'), (70, 240, 270, 440, 'CHIMIE'), (70, 500, 270, 690, 'ARTS'), (420, 240, 640, 390, 'LOCAL')): d.rectangle((x0, y0, x1, y1), fill=(222, 226, 228), outline=m, width=8); d.text(((x0 + x1) / 2, (y0 + y1) / 2), t, font=F('arialbd', 38), fill=m, anchor='mm')
     d.rectangle((40, 210, 960, 1260), outline=m, width=14); P = [(250, 1065), (690, 1065), (690, 815), (345, 815), (345, 475), (900, 475)]; d.line(P, fill=v, width=26, joint='curve'); [d.ellipse((x - 13, y - 13, x + 13, y + 13), fill=v) for x, y in P]
     d.ellipse((222, 1037, 278, 1093), fill=(200, 40, 40)); d.rectangle((845, 405, 980, 545), fill=(8, 120, 52)); d.text((912, 475), 'SORTIE', font=F('arialbd', 34), fill='white', anchor='mm')
     d.ellipse((70, 1296, 106, 1332), fill=(200, 40, 40)); d.text((124, 1314), 'Vous êtes ici', font=F('arial', 40), fill=m, anchor='lm'); d.line((480, 1314, 570, 1314), fill=v, width=20); d.text((590, 1314), 'Chemin à suivre', font=F('arial', 40), fill=m, anchor='lm'); im.save(f'{OUT}/plan.png')
@@ -113,6 +113,81 @@ def corrige():
     t = Image.new('RGBA', (900, 220)); q = ImageDraw.Draw(t); q.rounded_rectangle((8, 8, 892, 212), 20, outline=(180, 30, 30, 235), width=14); q.text((450, 110), 'CONFIDENTIEL', font=F('impact', 140), fill=(180, 30, 30, 235), anchor='mm'); t = t.rotate(13, Image.BICUBIC, expand=True); im.paste(t, (50, 790), t); im.save(f'{OUT}/corrige.png')
 def disjoncteurs():
     im = Image.new('RGB', (1600, 260), (240, 196, 30)); d = ImageDraw.Draw(im); d.rectangle((10, 10, 1590, 250), outline=(20, 20, 20), width=8); d.text((800, 86), 'OUVERTURE GÉNÉRALE DES PORTES', font=F('arialbd', 80), fill=(20, 20, 20), anchor='mm'); d.text((800, 186), 'exactement 56 A, ni plus ni moins', font=F('arialbd', 62), fill=(150, 20, 20), anchor='mm'); im.save(f'{OUT}/disjoncteurs.png')
+
+# ---------------------------------------------------------------- les nouvelles salles : hall, 2nd etage, CDI, chimie, arts plastiques, cantine
+SYMB = """H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn
+Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og""".split()
+def periodique():
+    """les 118 elements : colonnes et lignes calculees a partir du numero"""
+    im = papier(2000, 1180, (240, 238, 228)); d = ImageDraw.Draw(im); n = (28, 32, 44); d.rectangle((0, 0, 2000, 120), fill=(40, 60, 96)); d.text((1000, 60), 'TABLEAU PÉRIODIQUE DES ÉLÉMENTS', font=F('arialbd', 68), fill='white', anchor='mm')
+    def case(z):
+        if z in (57, 89): return None
+        if 58 <= z <= 71: return z - 55, 8.4
+        if 90 <= z <= 103: return z - 87, 9.4
+        for l, (a, b) in enumerate(((1, 2), (3, 10), (11, 18), (19, 36), (37, 54), (55, 86), (87, 118))):
+            if a <= z <= b: k = z - a; c = k if k < (1 if l == 0 else 2) else 17 - (b - z); return c, l
+    CO = {'alc': (238, 170, 150), 'ter': (240, 206, 140), 'tra': (196, 206, 224), 'pau': (186, 214, 190), 'non': (244, 232, 150), 'gaz': (206, 186, 226), 'lan': (226, 200, 206)}
+    for z, s in enumerate(SYMB, 1):
+        c = case(z) or (2, 5 if z == 57 else 6); x, y = 46 + c[0] * 106, 146 + c[1] * 98; g = 'lan' if 57 <= z <= 71 or 89 <= z <= 103 else 'gaz' if c[0] == 17 else 'non' if z in (1, 6, 7, 8, 9, 15, 16, 17, 34, 35, 53) else 'alc' if c[0] == 0 else 'ter' if c[0] == 1 else 'tra' if c[0] < 12 else 'pau'
+        d.rectangle((x, y, x + 102, y + 94), fill=CO[g], outline=n, width=2); d.text((x + 7, y + 3), str(z), font=F('arialbd', 30), fill=(150, 30, 30)); d.text((x + 54, y + 62), s, font=F('arialbd', 48), fill=n, anchor='mm')
+    d.rectangle((420, 158, 1230, 300), outline=n, width=3); d.rectangle((440, 176, 540, 282), fill=CO['non'], outline=n, width=2); d.text((447, 178), '6', font=F('arialbd', 32), fill=(150, 30, 30)); d.text((492, 240), 'C', font=F('arialbd', 54), fill=n, anchor='mm')
+    d.text((566, 206), 'en rouge : le numéro atomique', font=F('arial', 42), fill=(150, 30, 30), anchor='lm'); d.text((566, 256), 'en noir : le symbole', font=F('arial', 42), fill=n, anchor='lm'); im.save(f'{OUT}/periodique.png')
+def notes_salles():
+    e = (30, 40, 90); ro = (180, 40, 40)
+    def note(nom, w, h, fond, L):
+        im = papier(w, h, fond); d = ImageDraw.Draw(im); [d.text((w / 2, y), t, font=F(f, s), fill=c, anchor='mm') for t, y, f, s, c in L]; im.save(f'{OUT}/{nom}.png')
+    note('note_cafe', 900, 900, (250, 221, 92), (('Armoire à produits', 110, 'segoeprb', 72, ro), ('Le code ? Mon carburant', 260, 'segoepr', 58, e), ('du matin :', 340, 'segoepr', 58, e), ('Ca  Fe', 520, 'segoeprb', 170, ro), ('(regardez au mur...)', 690, 'segoepr', 50, e), ('Mme Bécher', 810, 'segoeprb', 56, e)))
+    note('note_reserve', 900, 900, (250, 221, 92), (('Réserve du CDI', 110, 'segoeprb', 78, ro), ("Le code est la cote", 270, 'segoepr', 60, e), ("de mon auteur préféré.", 350, 'segoepr', 60, e), ('Son nom ? Demandez', 500, 'segoeprb', 60, e), ('au cuisinier :', 580, 'segoeprb', 60, e), ("il l'écrit dans ma soupe !", 670, 'segoeprb', 60, e), ('La documentaliste', 810, 'segoepr', 50, ro)))
+    note('note_livraison', 900, 900, (238, 236, 228), (('LIVRAISONS', 110, 'impact', 130, (170, 34, 34)), ('Code : peint sur ma toile,', 280, 'arialbd', 62, (30, 34, 46)), ('en salle', 360, 'arialbd', 62, (30, 34, 46)), ("d'arts plastiques.", 440, 'arialbd', 62, (30, 34, 46)), ('Comptez les côtés,', 610, 'segoeprb', 68, e), ('de gauche à droite.', 700, 'segoeprb', 68, e), ('Le chef', 820, 'segoeprb', 52, e)))
+    note('note_meuble', 1200, 260, (225, 215, 180), (('LES CONTRAIRES DU TABLEAU', 90, 'arialbd', 70, (35, 30, 28)), ('dans le même ordre', 185, 'segoeprb', 58, ro)))
+    im = Image.new('RGB', (900, 560), (214, 220, 228)); d = ImageDraw.Draw(im); d.rectangle((0, 0, 900, 130), fill=(32, 74, 130)); d.text((450, 66), 'COLLÈGE VERMISEL', font=F('arialbd', 68), fill='white', anchor='mm'); d.rectangle((50, 180, 290, 500), fill=(150, 170, 190)); d.ellipse((115, 220, 225, 340), fill=(90, 72, 60)); d.pieslice((70, 350, 270, 620), 180, 360, fill=(60, 80, 110)); d.rectangle((50, 500, 290, 560), fill=(214, 220, 228)); d.text((590, 230), 'M. RATIO', font=F('arialbd', 84), fill=(30, 38, 54), anchor='mm'); d.text((590, 330), 'Mathématiques', font=F('arial', 58), fill=(60, 70, 90), anchor='mm'); d.text((590, 450), 'SALLE DES PROFS', font=F('arialbd', 52), fill=(170, 40, 40), anchor='mm'); im.save(f'{OUT}/badge.png')
+def catalogue():
+    im = papier(1500, 1960, (240, 236, 222)); d = ImageDraw.Draw(im); n = (30, 34, 46); d.text((750, 120), 'CATALOGUE DU CDI', font=F('arialbd', 104), fill=(24, 84, 74), anchor='mm'); d.text((750, 220), 'Romans, classés par auteur', font=F('arial', 58), fill=(90, 96, 106), anchor='mm'); d.rectangle((90, 290, 1410, 390), fill=(24, 84, 74)); d.text((130, 340), 'AUTEUR', font=F('arialbd', 60), fill='white', anchor='lm'); d.text((1370, 340), 'COTE', font=F('arialbd', 60), fill='white', anchor='rm')
+    for i, (a, b) in enumerate((('CAMUS', 2940), ('DUMAS', 3107), ('HUGO', 4482), ('LEBLANC', 5036), ('PERRAULT', 6215), ('SAND', 7390), ('VERNE', 8427), ('VOLTAIRE', 8853), ('ZOLA', 9164))):
+        y = 400 + i * 160
+        if i % 2: d.rectangle((90, y, 1410, y + 160), fill=(222, 226, 214))
+        d.text((130, y + 80), a, font=F('arialbd', 84), fill=n, anchor='lm'); d.text((1370, y + 80), str(b), font=F('consolab', 96), fill=(150, 40, 40), anchor='rm')
+    d.rectangle((90, 290, 1410, 1840), outline=(24, 84, 74), width=6); im.save(f'{OUT}/catalogue.png')
+# le cercle chromatique : deux couleurs en face l'une de l'autre sont "contraires"
+COULEURS = (('ROUGE', (200, 28, 24)), ('ORANGE', (236, 120, 16)), ('JAUNE', (246, 214, 30)), ('VERT', (36, 150, 60)), ('BLEU', (24, 74, 190)), ('VIOLET', (112, 40, 150)))
+def cercle():
+    import math
+    im = papier(1200, 1400, (242, 240, 232)); d = ImageDraw.Draw(im); n = (30, 34, 46); d.text((600, 90), 'LE CERCLE DES COULEURS', font=F('arialbd', 76), fill=n, anchor='mm')
+    for i, (t, c) in enumerate(COULEURS):
+        a = -120 + i * 60; d.pieslice((110, 180, 1090, 1160), a, a + 60, fill=c, outline=(242, 240, 232), width=10); m = math.radians(a + 30); d.text((600 + 335 * math.cos(m), 670 + 335 * math.sin(m)), t, font=F('arialbd', 58), fill=n if t in ('JAUNE', 'ORANGE') else 'white', anchor='mm')
+    d.ellipse((430, 500, 770, 840), fill=(242, 240, 232)); d.text((600, 1240), 'Deux couleurs face à face', font=F('segoeprb', 62), fill=(30, 40, 90), anchor='mm'); d.text((600, 1325), 'sont des couleurs contraires.', font=F('segoeprb', 62), fill=(30, 40, 90), anchor='mm'); im.save(f'{OUT}/cercle.png')
+def peinture(im, r):   # coups de pinceau : petites touches de la couleur du dessous
+    import math
+    d = ImageDraw.Draw(im); px = im.copy().load(); w, h = im.size
+    for _ in range(w * h // 90):
+        x, y = r.randrange(w), r.randrange(h); k = r.randint(-14, 14); a = r.uniform(.2, .9); l = r.randint(8, 20); d.line((x, y, x + l * math.cos(a), y + l * math.sin(a)), fill=tuple(max(0, min(255, v + k)) for v in px[x, y]), width=r.randint(3, 6))
+    return im.filter(ImageFilter.GaussianBlur(.8))
+def nature():
+    r = random.Random(11); im = Image.new('RGB', (1600, 1000), (112, 118, 122)); d = ImageDraw.Draw(im); [d.line((0, y, 1600, y), fill=(96 + y // 16, 102 + y // 16, 108 + y // 18)) for y in range(620)]; d.rectangle((0, 620, 1600, 1000), fill=(150, 136, 116)); d.rectangle((0, 612, 1600, 632), fill=(96, 84, 70))
+    for x in (330, 800, 1270): d.ellipse((x - 220, 745, x + 250, 835), fill=(98, 88, 76))
+    def fruit(x, y, a, b, c): [d.ellipse((x - a * q + a * .22 * (1 - q) * -1, y - b * q - b * .25 * (1 - q), x + a * q - a * .22 * (1 - q), y + b * q - b * .25 * (1 - q)), fill=tuple(min(255, int(v * (.62 + .55 * (1 - q)) + 40 * (1 - q) ** 2)) for v in c)) for q in [1 - i / 40 for i in range(38)]]
+    fruit(330, 620, 200, 172, (225, 34, 26)); [d.polygon([(330, 470), (330 + a, 440 + b), (330 + a * .5, 486)], fill=(40, 110, 44)) for a, b in ((-110, 0), (-60, -46), (30, -58), (104, -20), (80, 40))]
+    fruit(800, 640, 235, 150, (255, 222, 30)); d.polygon([(1015, 610), (1078, 640), (1015, 676)], fill=(226, 190, 26)); d.polygon([(585, 615), (548, 640), (585, 668)], fill=(210, 176, 24))
+    fruit(1270, 620, 185, 182, (255, 126, 10)); d.ellipse((1252, 446, 1290, 470), fill=(70, 92, 30)); d.polygon([(1280, 452), (1400, 392), (1360, 470)], fill=(52, 124, 46)); im = peinture(im, r); d = ImageDraw.Draw(im)
+    d.text((1560, 960), 'Vermi-Cézanne', font=F('segoeprb', 46), fill=(60, 44, 36), anchor='rm'); im.save(f'{OUT}/nature.png')
+def toile():
+    """ce que le revelateur fait apparaitre : 3, 6, 4 et 8 cotes"""
+    import math
+    im = Image.new('RGB', (1600, 1000), (228, 224, 212)); r = random.Random(4); d = ImageDraw.Draw(im); [d.ellipse((x - q, y - q * .7, x + q, y + q * .7), fill=(216, 214, 222)) for x, y, q in ((330, 480, 300), (800, 560, 340), (1290, 470, 310), (560, 700, 220), (1060, 320, 220))]; im = im.filter(ImageFilter.GaussianBlur(50)); d = ImageDraw.Draw(im)
+    for i, n in enumerate((3, 6, 4, 8)):
+        x, y = 230 + i * 380, 500 + (20 if n == 3 else 0); q = 160 if n != 3 else 185; a0 = {3: -90, 6: 0, 4: 45, 8: 22.5}[n]; P = [(x + q * math.cos(math.radians(a0 + 360 * k / n)), y + q * math.sin(math.radians(a0 + 360 * k / n))) for k in range(n)]; d.line(P + P[:2], fill=(74, 44, 150), width=30, joint='curve')
+    for _ in range(26): x = r.randint(80, 1520); y = r.randint(640, 720); d.line((x, y, x, y + r.randint(40, 200)), fill=(170, 160, 204), width=r.randint(3, 7))
+    im = im.filter(ImageFilter.GaussianBlur(1.6)); d = ImageDraw.Draw(im); im.save(f'{OUT}/toile.png')
+def camion():
+    im = Image.new('RGB', (2000, 700), (236, 226, 200)); d = ImageDraw.Draw(im); d.rectangle((0, 0, 2000, 60), fill=(190, 40, 34)); d.rectangle((0, 640, 2000, 700), fill=(190, 40, 34)); d.text((1000, 260), 'VERMICELLES', font=F('impact', 270), fill=(190, 40, 34), anchor='mm'); d.text((1000, 500), 'EXPRESS   livraison de nuit', font=F('segoeprb', 100), fill=(60, 44, 36), anchor='mm'); im.save(f'{OUT}/camion.png')
+def panneaux_salles():
+    m, c = (32, 44, 66), (235, 235, 235); j, n = (240, 196, 30), (20, 20, 20)
+    etiquette('cdi', 'CDI', 700, 300, m, c, 170); etiquette('chimie', 'CHIMIE', 700, 260, m, c, 130); etiquette('arts', 'ARTS\nPLASTIQUES', 700, 300, m, c, 96); etiquette('cantinep', 'CANTINE', 700, 260, m, c, 120); [etiquette(b, b.upper(), 500, 200, m, c, 120) for b in ('b210', 'b211', 'b212')]; etiquette('escalier', 'ESCALIER', 700, 240, m, c, 110)
+    etiquette('aile', 'CHIMIE - ARTS\nCANTINE', 800, 300, m, c, 96); etiquette('panne', 'EN PANNE', 700, 420, j, n, 130); etiquette('badgeobl', 'BADGE\nOBLIGATOIRE', 700, 300, j, n, 86); etiquette('revelateur', 'RÉVÉLATEUR\nencre invisible', 700, 400, (238, 236, 246), (74, 44, 150), 82); etiquette('interdit2', 'NE RIEN\nMÉLANGER !', 700, 300, j, n, 96)
+    im = Image.new('RGB', (900, 1000), m); d = ImageDraw.Draw(im); d.text((450, 90), 'COLLÈGE VERMISEL', font=F('arialbd', 70), fill=c, anchor='mm')
+    for y, a, L in ((190, '2', ('Salles B201 ~ B212', 'Salle des professeurs')), (450, '1', ('Salles B101 ~ B108', '')), (710, '0', ('Scolarité, labo, CDI,', 'cour, cantine'))): d.rectangle((50, y, 850, y + 236), fill=(46, 62, 90)); d.text((130, y + 118), a, font=F('arialbd', 170), fill=(245, 214, 120), anchor='mm'); [d.text((230, y + 118 + (i - (len(L) - 1) / 2) * 80), t, font=F('arialbd', 54), fill=c, anchor='lm') for i, t in enumerate(L)]
+    t = Image.new('RGBA', (380, 108), (240, 196, 30, 255)); q = ImageDraw.Draw(t); q.rectangle((6, 6, 373, 101), outline=n, width=5); q.text((190, 54), 'TRAVAUX', font=F('arialbd', 66), fill=n, anchor='mm'); t = t.rotate(9, Image.BICUBIC, expand=True); im.paste(t, (430, 562), t)   # l'etiquette collee sur le 1er etage
+    im.save(f'{OUT}/etages.png')
 
 if __name__ == '__main__':
     postit(); horaires(); telephone(); ecran(); ecran_ok(); etiq_carton(); repas(); miaou(); affiches(); horloge()
@@ -126,3 +201,4 @@ if __name__ == '__main__':
     etiquette('sport', 'LOCAL\nSPORT', 500, 200, (32, 44, 66), (235, 235, 235), 78); etiquette('rangez', 'RANGEZ LE MATÉRIEL !', 1000, 360, (240, 196, 30), (20, 20, 20), 82)
     etiquette('interdit', 'NE TOUCHEZ\nÀ RIEN !', 700, 300, (240, 196, 30), (20, 20, 20), 96)
     etiquette('fleches', '5 FLÈCHES : SUIS LE PLAN !', 1000, 170, (225, 215, 180), (35, 30, 28), 66)
+    periodique(); notes_salles(); catalogue(); cercle(); nature(); toile(); camion(); panneaux_salles()

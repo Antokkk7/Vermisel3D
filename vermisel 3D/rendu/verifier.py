@@ -24,7 +24,7 @@ for s in list(L):
     HOR[s] = [q for q in L[s] if any(MIN.match(c) for c in q[3] + q[4])]; L[s] = [q for q in L[s] if q not in HOR[s]]
     if not HOR[s]: del HOR[s]
 def tours(s, ev):
-    """nombre de tours de 30 s avant "tard" en restant dans la scene s et sa jumelle"""
+    """nombre de tours de 40 s avant "tard" en restant dans la scene s et sa jumelle"""
     e = set(ev); n = 0
     while 'tard' not in e:
         c = [q for q in HOR[s] if ok(e, q[3])]
@@ -37,25 +37,61 @@ for s in HOR:
         t_ = tours(s, ev)
         if t_ and t_[0] != n: err.append(f'horloge : {t_[0]} tours au lieu de {n} dans {nom(s)}')
         if t_ and nom(s).startswith('couloir') != (t_[1] == 'directeur_vient'): err.append(f'horloge : {nom(s)} mene a {t_[1]}')
-def suites(s, e):
+# Explorer toutes les combinaisons d'evenements d'un bloc serait trop long : certains groupes ne servent qu'a leurs propres zones.
+# Chaque groupe est explore a part.  Ailleurs, une condition qui porte sur un autre groupe est inconnue : les deux cas sont suivis.
+#   en avant : on suit toutes les possibilites, donc aucune situation reelle n'est oubliee ;
+#   en arriere (peut-on toujours finir ?) : une zone avec inconnue ne compte que si toutes ses destinations possibles menent a une fin.
+APART = [{'lu', 'crash'}, {'armoire', 'revel', 'couleurs', 'toile'}]; nu = lambda c: c.lstrip('!')
+EV = {nu(c) for s in L for q in L[s] for c in q[3] + q[4] + q[5]} | {'tard'}; TRANCHES = [EV - set().union(*APART)] + [a | {'tard'} for a in APART]
+for s in L:
+    z = collections.defaultdict(set); [z[q[1]].update(map(nu, q[3])) for q in L[s]]
+    for a, e in z.items():
+        if not any(e <= t for t in TRANCHES): err.append(f'zone a cheval sur deux groupes dans {nom(s)} : {sorted(e)}')
+def suites(s, e, T, err):
+    """(scene, evenements, zone) : T = evenements suivis ; zone = None si la transition est certaine"""
     if s in HOR and 'tard' not in e:
-        for v in {q[2] for q in HOR[s] if 'tard' not in q[4]} - {s}: yield v, e
-        yield next(q[2] for q in HOR[s] if 'tard' in q[4]), e | {'tard'}
-    par_zone = collections.defaultdict(list); [par_zone[a].append((k, v, pl, mo)) for k, a, v, r, pl, mo in L[s] if ok(e, r)]
+        for v in {q[2] for q in HOR[s] if 'tard' not in q[4]} - {s}: yield v, e, None
+        yield next(q[2] for q in HOR[s] if 'tard' in q[4]), e | {'tard'}, None
+    par_zone = collections.defaultdict(list); flou = set()
+    for k, a, v, r, pl, mo in L[s]:
+        if any(nu(c) not in T for c in r): flou.add(a)
+        if ok(e, [c for c in r if nu(c) in T]): par_zone[a].append((v, pl, mo))
     for a, c in par_zone.items():
-        if len(c) > 1: err.append(f'choix ambigu dans {nom(s)} : {[nom(q[1]) for q in c]}')
-        yield c[0][1], frozenset((e | set(c[0][2])) - set(c[0][3]))
-    for a in {a for k, a, *_ in L[s]} - set(par_zone): err.append(f'zone sans reaction dans {nom(s)} avec {sorted(e)}')
-dep = [s for s in S if S[s]['SceneType'] == 1]; assert len(dep) == 1; d = (dep[0], frozenset()); prec = {d: None}; f = collections.deque([d]); G = {}
-while f:
-    n = f.popleft(); G[n] = list(suites(*n))
-    for v in G[n]:
-        if v not in prec: prec[v] = n; f.append(v)
-inv = collections.defaultdict(list); [inv[v].append(n) for n in G for v in G[n]]; fin = [n for n in G if not L[n[0]]]; bon = set(fin); f = collections.deque(fin)
-while f:
-    for v in inv[f.popleft()]:
-        if v not in bon: bon.add(v); f.append(v)
-for n in set(G) - bon: err.append(f'situation sans issue : {nom(n[0])} {sorted(n[1])}')
+        if len(c) > 1 and a not in flou: err.add(f'choix ambigu dans {nom(s)} : {[nom(q[0]) for q in c]}')
+        for v, pl, mo in c: yield v, frozenset((e | (set(pl) & T)) - set(mo)), a if a in flou else None
+    for a in {q[1] for q in L[s]} - set(par_zone): err.add(f'zone sans reaction dans {nom(s)} avec {sorted(e)}')
+dep = [s for s in S if S[s]['SceneType'] == 1]; assert len(dep) == 1; DEP = (dep[0], frozenset())
+def tranche(i):
+    """tous les etats du groupe i ; pour le premier (le plus gros), aucune situation ne doit etre sans issue"""
+    T = TRANCHES[i]; err = set(); vu = {DEP}; f = collections.deque([DEP]); inv = collections.defaultdict(list); fin = set()
+    while f:
+        n = f.popleft()
+        if not L[n[0]]: fin.add(n)
+        groupes = {}
+        for v, e, z in suites(*n, T, err):
+            v = (v, e)
+            if i == 0:
+                g = [n, 1] if z is None else groupes.setdefault(z, [n, 0]); g[1] += z is not None; inv[v].append(g)   # g : [situation, destinations pas encore sures]
+            if v not in vu: vu.add(v); f.append(v)
+    if i == 0:
+        bon = set(fin); f = collections.deque(fin)
+        while f:
+            for g in inv[f.popleft()]:
+                g[1] -= 1
+                if not g[1] and g[0] not in bon: bon.add(g[0]); f.append(g[0])
+        err |= {f'situation sans issue : {nom(n[0])} {sorted(n[1])}' for n in vu - bon}
+    return len(vu), err, None, None
+def partie(i):
+    """de vraies parties (toutes les conditions comptent) ou le joueur ne declenche que certains evenements : prouve que scenes et fins sont atteignables"""
+    P = [TRANCHES[0] - {'tour', 'cable', 'souris', 'patee'}, {'ouvert', 'cle', 'hall', 'dehors', 'tard', 'reserve', 'badge', 'tour', 'cable', 'souris', 'patee', 'gants', 'boite', 'torche', 'piles', 'trou'}, {'ouvert', 'cle', 'hall', 'dehors', 'tard'} | APART[0] | APART[1]][i]
+    prec = {DEP: None}; f = collections.deque([DEP]); rien = set(); T = EV
+    while f:
+        n = f.popleft()
+        for v, e, _ in suites(*n, T, rien):
+            if (v, e) not in prec and e <= P: prec[(v, e)] = n; f.append((v, e))
+    sol = next((n for n in prec if nom(n[0]) == 'fin' and {'gants', 'courant'} <= n[1]), None); c = []
+    while sol: c.append(nom(sol[0])); sol = prec[sol]
+    return len(prec), rien, {n[0] for n in prec}, c[::-1]
 def images_gif(f):   # nombre d'images, ou None si le fichier est casse (le moteur s'arrete alors sans prevenir).  Une image de plus est permise : le moteur la compte juste avant de reboucler (horloge.gif s'en sert)
     b = open(f, 'rb').read(); i = 13 + (3 * (2 << (b[10] & 7)) if b[10] & 128 else 0); n = 0
     try:
@@ -66,18 +102,26 @@ def images_gif(f):   # nombre d'images, ou None si le fichier est casse (le mote
             i += 1
         return n if b[i] == 0x3b and i == len(b) - 1 else None
     except IndexError: return None
-gifs = {}
-for s in S.values():
-    for g in s['Gifs']:
-        f = g['Image']; gifs[f] = gifs[f] if f in gifs else images_gif(sys.argv[1] + '/' + f)
-        if gifs[f] is None or len(g['Frames']) - gifs[f] not in (0, 1): err.append(f"gif casse ou mal compte : {f} {gifs[f]} images, {len(g['Frames'])} prevues")
-print(len(gifs), 'gifs lus')
-vus = {n[0] for n in G}
-for s in S:
-    if s not in vus: err.append('scene inaccessible : ' + nom(s))
-for n in fin:
-    if S[n[0]]['SceneType'] != 2: err.append('cul-de-sac : ' + nom(n[0]))
-print(f'{len(S)} scenes, {len(p["Transitions"])} transitions, {len(G)} situations explorees, {len(fin)} fins'); print('non utilises :', inut)
-sol = [n for n in fin if {'gants', 'courant'} <= n[1] and not {'lu', 'crash'} & n[1]]; n = sol[0] if sol else None; c = []
-while n: c.append(nom(n[0])); n = prec[n]
-print('exemple :', ' > '.join(c[::-1])); print('horloge dans', len(HOR), 'scenes ; fins atteintes :', ', '.join(sorted({nom(n[0]) for n in fin}))); print('\n'.join(sorted(set(err))[:30]) or 'AUCUN PROBLEME'); sys.exit(bool(err))
+def tache(q): return globals()[q[0]](q[1])
+if __name__ == '__main__':
+    from multiprocessing import Pool
+    TACHES = [('tranche', i) for i in range(len(TRANCHES))] + [('partie', i) for i in range(3)]
+    with Pool(min(len(TACHES), os.cpu_count() or 2)) as b: RES = b.map(tache, TACHES, chunksize=1)
+    gifs = {}
+    for s in S.values():
+        for g in s['Gifs']:
+            f = g['Image']; gifs[f] = gifs[f] if f in gifs else images_gif(sys.argv[1] + '/' + f)
+            if gifs[f] is None or len(g['Frames']) - gifs[f] not in (0, 1): err.append(f"gif casse ou mal compte : {f} {gifs[f]} images, {len(g['Frames'])} prevues")
+    print(len(gifs), 'gifs lus')
+    vus = set()
+    for q, (n, e, v, c) in zip(TACHES, RES):
+        err += e; print(f'{q[0]} {q[1]} : {n} situations')
+        if v: vus |= v
+        if c: print('exemple :', ' > '.join(c))
+    for s in S:
+        if s not in vus: err.append('scene inaccessible : ' + nom(s))
+    fin = [s for s in vus if not L[s]]
+    for s in fin:
+        if S[s]['SceneType'] != 2: err.append('cul-de-sac : ' + nom(s))
+    print(f'{len(S)} scenes, {len(p["Transitions"])} transitions'); print('non utilises :', inut)
+    print('horloge dans', len(HOR), 'scenes ; fins atteintes :', ', '.join(sorted(map(nom, fin)))); print('\n'.join(sorted(set(err))[:30]) or 'AUCUN PROBLEME'); sys.exit(bool(err))
