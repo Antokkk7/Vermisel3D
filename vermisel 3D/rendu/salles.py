@@ -260,8 +260,8 @@ def cantine_cour():
     boite('cc', (-6.6, -.06, .1), (-2.6, .02, 5.2), vi); [boite('cc', (x - .09, -.2, 0), (x + .09, 0, 5.3), noirp, .02) for x in (-6.65, -4.67, -4.53, -2.55)]; [boite('cc', (-6.7, -.2, z), (-2.5, 0, z + .14), noirp, .02) for z in (.03, 2.5, 5.2)]
     for x0, n in ((-10.4, 2), (-1.7, 3), (3.4, 3)): l = n * 1.4; boite('cc', (x0, -.06, 2.0), (x0 + l, .02, 5.2), vi); [boite('cc', (x0 + 1.4 * i - .06, -.14, 2.0), (x0 + 1.4 * i + .06, 0, 5.2), blancp, .02) for i in range(n + 1)]; [boite('cc', (x0 - .1, -.16, z), (x0 + l + .1, 0, z + .12), blancp, .02) for z in (1.92, 5.16)]
     pancarte('cantinep', 6.4, 4.0, 1.5, -4.6); lampe('ccl', 'SPOT', (-4.6, -.9, 7.4), 1000, CHAUD, (-4.6, -3.5, 0), .3, 110)
-habille(O['12.0.921.0'], W('panier', (.62, .60, .55), rug=.5)); lampe('panl', 'SPOT', (-128, -319, 13), 2600, CHAUD, (-144, -324, 9), .4, 40)   # le panneau de basket, bien lisible
-PCC_ = groupe((-140.5, -301.5, .6), 1.394, 1.5, cantine_cour)
+habille(O['12.0.921.0'], W('panier', (.62, .60, .55), rug=.5)); lampe('panl', 'SPOT', (-128, -319, 13), 2600, CHAUD, (-144, -323, 9), .4, 40)   # le panneau de basket, bien lisible
+PCC_ = groupe((-140.5, -296, .6), 1.394, 1.5, cantine_cour)
 
 # ================================================================ VUES
 def vues_salles():

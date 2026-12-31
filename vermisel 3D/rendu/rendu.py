@@ -266,7 +266,7 @@ def ballon(n, c, ra):
     o.location = c; o.rotation_euler = (c[0], c[1] * 2, .4)
 for n, (dx, dy) in {'soccer_ball': (-110.6, -307.0), 'soccer_ball.001': (-109.3, -309.4), 'soccer_ball.002': (-111.6, -309.1)}.items():
     ballon(n, (dx, dy, .64 + .86), .86)
-o = O['12.0.921.0']; o.matrix_world = Matrix.Translation((-6.3, -28.4, -.4)) @ o.matrix_world   # le panier de basket : contre la cloture, a l'ecart des vitres de la cantine
+o = O['12.0.921.0']; o.matrix_world = Matrix.Translation((-6.3, -27.55, -.4)) @ o.matrix_world   # le panier de basket : au bout du terrain, face au milieu
 def pose_sac(o, p, s, r, penche):
     """debout, appuye vers l'arbre, le fond ecrase sur le sol"""
     lo, hi = bbox(o); c = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z)); M = Matrix.Scale(s, 4) @ Matrix.Rotation(r, 4, 'Z') @ Matrix.Translation(-c) @ o.matrix_world; V_ = np.array([M @ q.co for q in o.data.vertices]); m_ = V_.mean(0); u = Vector(np.linalg.eigh(np.cov((V_ - m_).T))[1][:, 2]); u = -u if u.z < 0 else u
@@ -289,7 +289,7 @@ def gants_mesh():
         if not me.materials: me.materials.append(jaune)
         o = lie(O.new('GANT', me)); o.location = c; o.rotation_euler = r; o.scale = (1.15, 1.15, .72); GANTS.append(o)
 gants_mesh()
-cyl('y_mat', (-122, -326, 0), (-122, -326, 27), .32, gris, 16); boite('y_bras', (-122.3, -329.5, 26.6), (-121.7, -326, 27.1), gris, .05); boite('y_tete', (-122.9, -332, 26.2), (-121.1, -329, 26.8), W('sodc', SODIUM, emi=30), .1); lampe('y_l', 'SPOT', (-122, -330.5, 26), 95000, SODIUM, (-116, -333, 0), .8, 105, .8)
+cyl('y_mat', (-125, -337.6, 0), (-125, -337.6, 27), .32, gris, 16); boite('y_bras', (-125.3, -337.6, 26.6), (-124.7, -331.5, 27.1), gris, .05); boite('y_tete', (-125.9, -332, 26.2), (-124.1, -329, 26.8), W('sodc', SODIUM, emi=30), .1); lampe('y_l', 'SPOT', (-122, -330.5, 26), 95000, SODIUM, (-116, -333, 0), .8, 105, .8)
 lampe('y_porte', 'AREA', (-58, -305, 14), 2600, (.72, .86, 1), (-90, -310, 0), 8)
 for i in range(16):
     x = -330 + i * 9 if i < 8 else -215; y = -420 + i * 18; h = random.uniform(18, 40); boite('y_imm', (-250 - 10 * (i % 3), y, -1), (-225 - 10 * (i % 3), y + 14, h), W(f'yimm{i}', (.02, .024, .034), rug=.95))
@@ -298,7 +298,18 @@ for i in range(16):
             if random.random() < .16: boite('y_f', (-224.9 - 10 * (i % 3), y + 1.5 + a * 4.5, 4 + b * 7), (-224.7 - 10 * (i % 3), y + 4 + a * 4.5, 7.5 + b * 7), fen[0])
             else: boite('y_f', (-224.9 - 10 * (i % 3), y + 1.5 + a * 4.5, 4 + b * 7), (-224.7 - 10 * (i % 3), y + 4 + a * 4.5, 7.5 + b * 7), fen[1])
 boite('y_loin', (-420, -520, -1.6), (-20, -200, -1), W('loin', (.012, .014, .018), rug=1)); disque((-560, -345, 142), 19, (-85, -312, 7))
-for x in (-138, -120): boite('y_ligne', (x, -307, .66), (x + .5, -281, .68), blancp)
+# le terrain de basket : un demi-terrain dans l'axe du panier (y = -323), du grillage vers le milieu de la cour
+cache('Cube.033', 'Cube.034', '12.0.921.001', '12.0.921.002'); TX0, TX1, TY, TL = -148, -108, -323, 10; PAN = (-143.3, TY, 8.98)
+boite('y_terr', (TX0 - .6, TY - TL - .6, .5), (TX1 + .6, TY + TL + .6, .625), herbe); boite('y_raq', (TX0, TY - 3.6, .5), (-134.5, TY + 3.6, .632), W('raquette', (.030, .050, .085), (.055, .085, .135), .8, .8, relief=.4)); ltr = W('lignet', (.52, .51, .47), (.70, .69, .65), 2.5, .8)
+def ligne(P, l=.3, z=.645):   # un trait peint au sol, d'un seul tenant
+    n = len(P); C_ = P[0] == P[-1]; V_ = []
+    for i, p in enumerate(P):
+        a, b = (P[i - 1] if i else (P[-2] if C_ else p)), (P[i + 1] if i < n - 1 else (P[1] if C_ else p)); u, w_ = [Vector((q[0] - r[0], q[1] - r[1])) for q, r in ((p, a), (b, p))]; u = u if u.length else w_; w_ = w_ if w_.length else u; u.normalize(); w_.normalize(); t = (u + w_).normalized(); k = Vector((-t.y, t.x)) * l / 2 / max(.5, t.dot(u)); V_ += [(p[0] + k.x, p[1] + k.y, z), (p[0] - k.x, p[1] - k.y, z)]
+    me = D.meshes.new('y_ligne'); me.from_pydata(V_, [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n - 1)]); lie(O.new('y_ligne', me), ltr)
+arc = lambda cx, r, a, b, n=48: [(cx + r * math.cos(a + (b - a) * i / n), TY + r * math.sin(a + (b - a) * i / n)) for i in range(n + 1)]
+ligne([(TX0, TY - TL), (TX1, TY - TL), (TX1, TY + TL), (TX0, TY + TL), (TX0, TY - TL)]); ligne([(TX0, TY - 3.6), (-134.5, TY - 3.6), (-134.5, TY + 3.6), (TX0, TY + 3.6)]); ligne(arc(-134.5, 3.6, -math.pi / 2, math.pi / 2)); ligne([(TX0, TY - 8.4), *arc(PAN[0], 8.4, -math.pi / 2, math.pi / 2), (TX0, TY + 8.4)]); ligne(arc(TX1, 3.6, math.pi / 2, 1.5 * math.pi))
+# le panier : l'arceau orange et le carre du panneau
+bpy.ops.mesh.primitive_torus_add(location=PAN, major_radius=.74, minor_radius=.075, major_segments=48, minor_segments=12); bpy.context.object.data.materials.append(W('arceau', (.62, .13, .02), rug=.4)); [boite('y_car', (-144.24, TY + a, z), (-144.20, TY + b, y), noirp) for a, b, z, y in ((-.95, .95, 9.2, 9.32), (-.95, .95, 10.65, 10.77), (-.95, -.83, 9.2, 10.77), (.83, .95, 9.2, 10.77))]
 
 # ================================================================ PLATEAUX (gros plans loin de la scene)
 def plateau(x): return Vector((x, 1000, 0))
@@ -526,8 +537,8 @@ P3 = repere((-152, -347, -1), (-1, 0), 1.4); boite('q_ca', P3(-11, 4, 0), P3(-4,
 P3 = lambda x, y, z: Vector((x, y, z + .6)); craie = W('craie', (.42, .42, .40), (.62, .62, .58), 3, .95); beton2 = W('beton2', (.17, .17, .165), (.27, .27, .26), 1.4, .85, relief=.3)
 boite('k_ba', P3(-129.6, -343.6, 1.5), P3(-122.4, -341.9, 1.68), bois, .05); [boite('k_ba', P3(-129.6, -343.9, z), P3(-122.4, -343.7, z + .55), bois, .05) for z in (2.15, 2.95)]; [boite('k_bp', P3(x, -343.95, 0), P3(x + .22, -342, 1.5), noirp, .03) for x in (-128.8, -123.4)]; [boite('k_bp', P3(x, -344.05, 1.4), P3(x + .22, -343.85, 3.5), noirp, .03) for x in (-128.8, -123.4)]
 cyl('k_po', P3(-111.4, -343.6, 0), P3(-111.4, -343.6, 2.9), .85, vol_[2], 32, 1.0); cyl('k_po', P3(-111.4, -343.6, 2.9), P3(-111.4, -343.6, 3.1), 1.08, noirp, 32)
-boite('k_pp', P3(-135.5, -318, 2.35), P3(-126.5, -313, 2.65), W('pingpong', (.03, .11, .09), rug=.6), .04); boite('k_pl', P3(-135.5, -315.55, 2.66), P3(-126.5, -315.45, 2.67), craie); boite('k_pf', P3(-131.06, -318.3, 2.65), P3(-130.94, -312.7, 3.2), acier); [boite('k_pi', P3(x, -317.1, 0), P3(x + .7, -313.9, 2.35), beton2, .05) for x in (-134, -128.7)]
-MA = Vector((-101.5, -323.5, .612)); ma = lambda a, b: MA + Matrix.Rotation(2.86, 3, 'Z') @ Vector((a, b, 0))
+P3 = lambda x, y, z: Vector((x - .8, y + 17.6, z + .6)); boite('k_pp', P3(-135.5, -318, 2.35), P3(-126.5, -313, 2.65), W('pingpong', (.03, .11, .09), rug=.6), .04); boite('k_pl', P3(-135.5, -315.55, 2.66), P3(-126.5, -315.45, 2.67), craie); boite('k_pf', P3(-131.06, -318.3, 2.65), P3(-130.94, -312.7, 3.2), acier); [boite('k_pi', P3(x, -317.1, 0), P3(x + .7, -313.9, 2.35), beton2, .05) for x in (-134, -128.7)]
+P3 = lambda x, y, z: Vector((x, y, z + .6)); MA = Vector((-102.6, -314, .612)); ma = lambda a, b: MA + Matrix.Rotation(-1.68, 3, 'Z') @ Vector((a, b, 0))
 def trait(a, b): p, q = ma(*a), ma(*b); d = (q - p).length; o = boite('k_ma', (-d / 2 - .06, -.06, 0), (d / 2 + .06, .06, .012), craie); o.location = (p + q) / 2; o.rotation_euler = (0, 0, math.atan2(q.y - p.y, q.x - p.x))
 def case(a, b, l=1.7, c=1.7): P = ((a, b), (a + l, b), (a + l, b + c), (a, b + c)); [trait(P[i], P[(i + 1) % 4]) for i in range(4)]
 for i, dbl in enumerate((0, 0, 0, 1, 0, 1)): [case(i * 1.7, b) for b in ((-1.7, 0) if dbl else (-.85,))]
@@ -996,7 +1007,7 @@ for n, e in (('off', False), ('on', True)): q = Z['cafe_' + n]; Vue(f'cafe_{n}_o
 Vue('prise_off', (185.4, -469.5, 7.4), (184.4, -484, 3.5), 34, {'prise': [MU, *C0[1:]]}, on(False), expo=.9, **prof)
 Vue('prise_on', (185.4, -469.5, 7.4), (184.4, -484, 3.5), 34, {'prise': [MU]}, on(True), expo=.9, **prof)
 cour = dict(sun=((.55, .35, -.6), .55))
-Vue('cour', (-84, -311, 7.2), (-135, -327, 6.2), 25, {'sac': ['tied'], 'ballons': ['soccer_ball', 'soccer_ball.001', 'soccer_ball.002', *GANTS], 'cloture': [(-151, -346, 0), (-138, -346, 4.5)], 'cantine': PCC_}, lambda: cache(*GANTS, v=False), expo=1.25, **cour)
+Vue('cour', (-84, -311, 7.2), (-135, -325.6, 6.2), 25, {'sac': ['tied'], 'ballons': ['soccer_ball', 'soccer_ball.001', 'soccer_ball.002', *GANTS], 'cloture': [(-151, -346, 0), (-138, -346, 4.5), (-135.5, -333.2, .6)], 'cantine': PCC_}, lambda: cache(*GANTS, v=False), expo=1.25, **cour)
 loc, cib, fo, zo, _, su, ex, do = Z['cour']; Z['cour_vide'] = (loc, cib, fo, {k: z if k != 'ballons' else z[:3] for k, z in zo.items()}, lambda: cache(*GANTS), su, ex, do)
 for n, g in (('gants', False), ('gants_vide', True)): Vue(n, (-102.6, -305.4, 5.0), (-109.0, -308.0, 1.0), 34, {'gants': GANTS}, (lambda g=g: cache(*GANTS, v=g)), expo=1.2, **cour)
 Vue('cloture', (-127, -324, 5.6), (-148, -345, 3.6), 27, sun=((.55, .35, -.6), 1.0), expo=1.3)

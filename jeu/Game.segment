@@ -3328,12 +3328,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.20/ClickArea.2",
      "Pos": [
-      0.1232,
-      0.5834
+      0.1008,
+      0.5848
      ],
      "Size": [
-      0.104,
-      0.08229
+      0.1056,
+      0.08303
      ],
      "Sound": {
       "Path": "",
@@ -3355,12 +3355,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.20/ClickArea.3",
      "Pos": [
-      0.7094,
-      0.6759
+      0.6903,
+      0.6736
      ],
      "Size": [
-      0.2392,
-      0.12521
+      0.2344,
+      0.12336
      ],
      "Sound": {
       "Path": "",
@@ -3382,12 +3382,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.20/ClickArea.4",
      "Pos": [
-      0.2871,
-      0.5106
+      0.2682,
+      0.5109
      ],
      "Size": [
-      0.1086,
-      0.0594
+      0.1625,
+      0.07425
      ],
      "Sound": {
       "Path": "",
@@ -3409,12 +3409,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.20/ClickArea.5",
      "Pos": [
-      0.6233,
-      0.3189
+      0.673,
+      0.3166
      ],
      "Size": [
-      0.3767,
-      0.19102
+      0.327,
+      0.19356
      ],
      "Sound": {
       "Path": "",
@@ -3602,12 +3602,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.21/ClickArea.2",
      "Pos": [
-      0.1232,
-      0.5834
+      0.1008,
+      0.5848
      ],
      "Size": [
-      0.104,
-      0.08229
+      0.1056,
+      0.08303
      ],
      "Sound": {
       "Path": "",
@@ -3629,12 +3629,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.21/ClickArea.3",
      "Pos": [
-      0.7094,
-      0.6759
+      0.6903,
+      0.6736
      ],
      "Size": [
-      0.178,
-      0.10508
+      0.1749,
+      0.10418
      ],
      "Sound": {
       "Path": "",
@@ -3656,12 +3656,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.21/ClickArea.4",
      "Pos": [
-      0.2871,
-      0.5106
+      0.2682,
+      0.5109
      ],
      "Size": [
-      0.1086,
-      0.0594
+      0.1625,
+      0.07425
      ],
      "Sound": {
       "Path": "",
@@ -3683,12 +3683,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.21/ClickArea.5",
      "Pos": [
-      0.6233,
-      0.3189
+      0.673,
+      0.3166
      ],
      "Size": [
-      0.3767,
-      0.19102
+      0.327,
+      0.19356
      ],
      "Sound": {
       "Path": "",
@@ -30300,12 +30300,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.186/ClickArea.2",
      "Pos": [
-      0.1232,
-      0.5834
+      0.1008,
+      0.5848
      ],
      "Size": [
-      0.104,
-      0.08229
+      0.1056,
+      0.08303
      ],
      "Sound": {
       "Path": "",
@@ -30327,12 +30327,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.186/ClickArea.3",
      "Pos": [
-      0.7094,
-      0.6759
+      0.6903,
+      0.6736
      ],
      "Size": [
-      0.2392,
-      0.12521
+      0.2344,
+      0.12336
      ],
      "Sound": {
       "Path": "",
@@ -30354,12 +30354,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.186/ClickArea.4",
      "Pos": [
-      0.2871,
-      0.5106
+      0.2682,
+      0.5109
      ],
      "Size": [
-      0.1086,
-      0.0594
+      0.1625,
+      0.07425
      ],
      "Sound": {
       "Path": "",
@@ -30381,12 +30381,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.186/ClickArea.5",
      "Pos": [
-      0.6233,
-      0.3189
+      0.673,
+      0.3166
      ],
      "Size": [
-      0.3767,
-      0.19102
+      0.327,
+      0.19356
      ],
      "Sound": {
       "Path": "",
@@ -30574,12 +30574,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.187/ClickArea.2",
      "Pos": [
-      0.1232,
-      0.5834
+      0.1008,
+      0.5848
      ],
      "Size": [
-      0.104,
-      0.08229
+      0.1056,
+      0.08303
      ],
      "Sound": {
       "Path": "",
@@ -30601,12 +30601,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.187/ClickArea.3",
      "Pos": [
-      0.7094,
-      0.6759
+      0.6903,
+      0.6736
      ],
      "Size": [
-      0.178,
-      0.10508
+      0.1749,
+      0.10418
      ],
      "Sound": {
       "Path": "",
@@ -30628,12 +30628,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.187/ClickArea.4",
      "Pos": [
-      0.2871,
-      0.5106
+      0.2682,
+      0.5109
      ],
      "Size": [
-      0.1086,
-      0.0594
+      0.1625,
+      0.07425
      ],
      "Sound": {
       "Path": "",
@@ -30655,12 +30655,12 @@
      "ObjectName": "ClickArea",
      "Path": "/SEGMentDocument.1/SEGMentProcess.0/Scene.187/ClickArea.5",
      "Pos": [
-      0.6233,
-      0.3189
+      0.673,
+      0.3166
      ],
      "Size": [
-      0.3767,
-      0.19102
+      0.327,
+      0.19356
      ],
      "Sound": {
       "Path": "",
