@@ -996,7 +996,7 @@ Vue('postit', PC + nn * 1.25 + Vector((0, 0, .22)) - gd * .1, PC + Vector((0, 0,
 Vue('telephone', (16.72, 5.45, 2.02), (15.68, 5.72, .99), 45, sun=sal, expo=.6, dof=TELE)
 Vue('fenetre', (-9.6, 5.2, 4.2), (-9.3, 40, -3.2), 22, {'saut': [(-15.3, 11.6, 1.6), (-5.2, 11.6, 6.9)]}, sun=sal, expo=.9)
 Vue('chute', (6, 74, 4), (6.5, 88, -30), 20, sun=((-.2, .3, -.9), .5), expo=1.0)
-Vue('couloir', (44, -12, 15), (165, -11.5, 13.5), 21, {'cdi': ['Cube.309_Cube.337'], 'aile': PAIL, 'cour': ['Object004.001'], 'digicode': [DIGI, 'Cube.309_Cube.001'], 'casier': ['casier', 'casier.005', 'casier_o'], 'plan': [PLAN], 'local': [PLOC], 'sport': [PSPO]}, sun=((-.1, .8, -.6), 0), expo=.2)
+Vue('couloir', (44, -12, 15), (165, -11.5, 13.5), 21, {'cdi': ['Cube.309_Cube.337'], 'aile': PAIL, 'cour': ['Object004.001'], 'digicode': [DIGI, 'Cube.309_Cube.001'], 'casier': ['casier', 'casier.005', 'casier_o'], 'plan': [PLAN], 'local': [PLOC], 'sport': [PSPO], 'escalier': PVES[:2]}, sun=((-.1, .8, -.6), 0), expo=.2)
 PROFZ = {'liege': ['p_liege'], 'coffre': COF, 'frigo': ['p_frigo'], 'carton': ['ca_et', 'ca'], 'banquette': ['p_matel']}; prof = dict(sun=((0, 0, -1), 0)); on = lambda e: (lambda: (cache(*C0, v=e), cache(*C1, VOY, *LM, v=not e)))
 Vue('profs_off', (196, -436, 19), (166, -478, 9), 27, {'cafe': ['espresso_machine_Mesh'], 'prise': [MU, *C0[1:]], **PROFZ}, on(False), expo=.3, **prof)
 Vue('profs_on', (196, -436, 19), (166, -478, 9), 27, {'cafe': ['espresso_machine_Mesh'], 'prise': [MU], **PROFZ}, on(True), expo=.3, **prof)

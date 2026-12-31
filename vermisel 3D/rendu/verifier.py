@@ -83,7 +83,7 @@ def tranche(i):
     return len(vu), err, None, None
 def partie(i):
     """de vraies parties (toutes les conditions comptent) ou le joueur ne declenche que certains evenements : prouve que scenes et fins sont atteignables"""
-    P = [TRANCHES[0] - {'tour', 'cable', 'souris', 'patee'}, {'ouvert', 'cle', 'hall', 'dehors', 'tard', 'reserve', 'badge', 'tour', 'cable', 'souris', 'patee', 'gants', 'boite', 'torche', 'piles', 'trou'}, {'ouvert', 'cle', 'hall', 'dehors', 'tard'} | APART[0] | APART[1]][i]
+    P = [TRANCHES[0] - {'tour', 'cable', 'souris', 'patee'}, {'monte', 'allume', 'ouvert', 'cle', 'hall', 'dehors', 'tard', 'reserve', 'badge', 'tour', 'cable', 'souris', 'patee', 'gants', 'boite', 'torche', 'piles', 'trou'}, {'monte', 'ouvert', 'cle', 'hall', 'dehors', 'tard'} | APART[0] | APART[1]][i]
     prec = {DEP: None}; f = collections.deque([DEP]); rien = set(); T = EV
     while f:
         n = f.popleft()

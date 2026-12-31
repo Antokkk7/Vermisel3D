@@ -20,7 +20,9 @@ def lien(quoi, de, vers, si=(), plus=(), moins=(), fondu=0, snd='', **k):
 FILE = []
 def zone(s, z, *routes, m=.012): FILE.append(('z', s, z, m, routes))
 def retour(s, *routes): FILE.append(('r', s, None, 0, routes))
-def r(vers, si='', plus='', fondu=0, snd=''): return dict(vers=vers, si=si.split(), plus=plus.split(), fondu=fondu, snd=snd)
+def r(vers, si='', plus='', fondu=0, snd='', moins=''): return dict(vers=vers, si=si.split(), plus=plus.split(), fondu=fondu, snd=snd, moins=moins.split())
+# La fleche ramene a l'endroit precedent.  Trois lieux ont deux entrees, un evenement retient la derniere (il est retire quand on repart) :
+#   monte : dans le couloir du 2nd etage, en venant du hall ; parcantine : dans la cour, en venant de la cantine ; parcour : dans la cantine, en venant de la cour
 def film(nom, img, gif, n, vers, snd='', plus='', amb='nuit.wav', texte='', xy=(0, 0), routes=None):
     scene(nom, img, texte, amb, xy=xy); element(nom, 'Gifs', 'Gif', (0, 0, 1, 1), 0, snd, Image=f'Scenes/{gif}.gif', Frames=[0] * (n - 1) + [2]); FILE.append(('g', nom, None, 0, routes or (r(vers, '', plus),)))
 # le couloir : passe 60 minutes de jeu (evenement "tard"), le directeur y arrive
@@ -40,7 +42,7 @@ for k, v in (('jouer', 'bureau'), ('aide', 'aide'), ('credits', 'credits')): zon
 retour('aide', r('menu')); retour('credits', r('menu'))
 # ================================================================ 1. la salle de classe
 PIECES = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]; PCN = lambda p: 'pc_%d%d%d' % p; PCC = lambda p: ' '.join(('' if x else '!') + n for x, n in zip(p, ('tour', 'cable', 'souris')))
-PC_R = [r(PCN(p), PCC(p)) for p in PIECES if sum(p) < 3] + [r('pc_111', PCC((1, 1, 1)) + ' !gants'), r('pc_gants', PCC((1, 1, 1)) + ' gants')]
+PC_R = [r(PCN(p), PCC(p)) for p in PIECES if sum(p) < 3] + [r('pc_111', PCC((1, 1, 1)) + ' !gants'), r('pc_gants', PCC((1, 1, 1)) + ' gants !allume'), r('pc_on', PCC((1, 1, 1)) + ' gants allume')]
 scene('bureau', 'bureau', "Hum...\nHein ?...\nJe me suis endormi ?\nQuelle heure est-il !?", xy=(0, 0)); zone('bureau', TOUT, r('salle', snd=CHAISE))
 scene('salle', 'salle', "Plus personne... et tout est éteint.\nIl faut que je sorte d'ici.", indices={'cle': ["Le prof a laissé un mot, collé sur son écran.", "Le cadenas attend une heure, en quatre chiffres.\n8h25 s'écrirait 0825.", "Les horaires des sonneries sont affichés à côté de la porte.\nÀ quelle heure finissent les cours le vendredi ?"]}, xy=(1, 0))
 p, h = A('salle', 'porte'), A('salle', 'horaires'); zone('salle', (p[0], p[1], h[2], p[3]), r('porte')); zone('salle', A('salle', 'fenetre'), *ou2('fenetre', 'fenetre_t'), m=.03); zone('salle', A('salle', 'pendule'), r('pendule', '!piles'), r('pendule_vide', 'piles')); zone('salle', A('salle', 'telephone'), r('telephone')); zone('salle', A('salle', 'postit'), r('postit')); e = A('salle', 'ecran'); zone('salle', (.845, e[1], 1, .80), *PC_R, m=0); zone('salle', A('salle', 'sac'), r('cadenas', '!ouvert'), r('cartable', 'ouvert !cle', snd=SAC), r('cartable_vide', 'cle', snd=SAC))
@@ -55,13 +57,13 @@ FILE.append(('g', 'cadenas', None, 0, (r('cartable', '', 'ouvert', snd='cadenas.
 scene('cartable', 'cartable', "Clic ! Des copies, des livres...\net une clé !", xy=(4, 1)); zone('cartable', A('cartable', 'cle'), r('cartable_vide', '', 'cle', 0, PIECE)); retour('cartable', r('salle')); scene('cartable_vide', 'cartable_vide', "+ Clé de la salle B212", oter=['cle'], xy=(5, 1)); retour('cartable_vide', r('salle'))
 film('marche1', 'noir', 'marche_couloir', 14, 'etage', 'pas.wav', plus='hall', amb='neons.wav', xy=(4, 0))
 # ================================================================ 2. le couloir
-scene('couloir', 'couloir', "Il n'y a plus personne dans le collège...", 'neons.wav', indices={'mot': ["Le mot de passe de la sortie est coupé en deux.\nUn morceau dans la cour, l'autre en salle des profs, au 2nd étage.", "La machine à café est débranchée.\nToucher cette prise à mains nues serait une très mauvaise idée.", "Le gardien a oublié ses gants dans la cour, près des ballons.", "Le premier morceau est sur une photo, dans le sac bleu.\nLe second est au fond d'une tasse de café."]}, xy=(5, 0))
-VCD = (r('marche2', '!dehors', 'dehors', snd=PAS), r('cour', 'dehors !gants', snd=PAS), r('cour_vide', 'dehors gants', snd=PAS)); zone('couloir', A('couloir', 'cdi'), r('cdi', snd=PORTE)); zone('couloir', A('couloir', 'aile'), r('aile', snd=PORTE), m=.004); zone('couloir', (.655, .36, .720, .80), *VCD); zone('couloir', A('couloir', 'digicode'), r('digicode'), m=.02); zone('couloir', A('couloir', 'casier'), r('casier', '!cable'), r('casier_vide', 'cable'), m=0); zone('couloir', A('couloir', 'plan'), r('plan')); zone('couloir', A('couloir', 'local'), r('local_ferme', '!cleL'), *LOC('cleL', snd=PORTE)); zone('couloir', A('couloir', 'sport'), *SPO(snd=PORTE), m=.006); retour('couloir', r('hall_rdc', snd=PAS))
+scene('couloir', 'couloir', "Il n'y a plus personne dans le collège...\nPour remonter au 2nd étage, l'escalier est derrière moi.", 'neons.wav', indices={'mot': ["Le mot de passe de la sortie est coupé en deux.\nUn morceau dans la cour, l'autre en salle des profs, au 2nd étage.", "La machine à café est débranchée.\nToucher cette prise à mains nues serait une très mauvaise idée.", "Le gardien a oublié ses gants dans la cour, près des ballons.", "Le premier morceau est sur une photo, dans le sac bleu.\nLe second est au fond d'une tasse de café."]}, xy=(5, 0))
+VCD = (r('marche2', '!dehors', 'dehors', snd=PAS), r('cour', 'dehors !gants', snd=PAS), r('cour_vide', 'dehors gants', snd=PAS)); zone('couloir', A('couloir', 'cdi'), r('cdi', snd=PORTE)); zone('couloir', A('couloir', 'aile'), r('aile', snd=PORTE), m=.004); zone('couloir', (.655, .36, .720, .80), *VCD); zone('couloir', A('couloir', 'digicode'), r('digicode'), m=.02); zone('couloir', A('couloir', 'casier'), r('casier', '!cable'), r('casier_vide', 'cable'), m=0); zone('couloir', A('couloir', 'plan'), r('plan')); zone('couloir', A('couloir', 'local'), r('local_ferme', '!cleL'), *LOC('cleL', snd=PORTE)); zone('couloir', A('couloir', 'sport'), *SPO(snd=PORTE), m=.006); zone('couloir', A('couloir', 'escalier'), r('hall_rdc', snd=PAS), m=0); retour('couloir', r('hall_rdc', snd=PAS))
 # ================================================================ 3. la cour
 film('marche2', 'noir', 'marche_cour', 14, 'cour', 'pas.wav', xy=(6, 2))
 CLO = [r('cloture' + ('_vide' if t else '') + ('_e' if e else ''), f"{'' if t else '!'}torche {'' if e else '!'}echelle") for t in (0, 1) for e in (0, 1)]
 VC = lambda **k: (r('cour', '!gants', **k), r('cour_vide', 'gants', **k)); VS = [(l, c) for l in (0, 1) for c in (0, 1)]; NS = lambda l, c: f"sac_{'vide' if l else 'lu'}_{'crash' if c else 'ok'}"; COND = lambda l, c: f"{'' if l else '!'}lu {'' if c else '!'}crash"
-for n in ('cour', 'cour_vide'): scene(n, n, "La cour de récré.\nQuelqu'un a oublié son sac au pied de l'arbre." if n == 'cour' else '', xy=(7, 2 if n == 'cour' else 3)); zone(n, A(n, 'sac'), *[r(NS(l, c), COND(l, c), snd=SAC) for l, c in VS], m=.02); zone(n, A(n, 'ballons'), r('gants' if n == 'cour' else 'gants_vide')); zone(n, A(n, 'cloture'), *CLO, m=.02); zone(n, A(n, 'cantine'), r('cantine', snd=PORTE), m=0); retour(n, *COUL(snd=PAS))
+for n in ('cour', 'cour_vide'): scene(n, n, "La cour de récré.\nQuelqu'un a oublié son sac au pied de l'arbre." if n == 'cour' else '', xy=(7, 2 if n == 'cour' else 3)); zone(n, A(n, 'sac'), *[r(NS(l, c), COND(l, c), snd=SAC) for l, c in VS], m=.02); zone(n, A(n, 'ballons'), r('gants' if n == 'cour' else 'gants_vide')); zone(n, A(n, 'cloture'), *CLO, m=.02); zone(n, A(n, 'cantine'), r('cantine', '!parcantine', 'parcour', snd=PORTE), r('cantine', 'parcantine', snd=PORTE, moins='parcantine'), m=0); retour(n, *COUL('!parcantine', snd=PAS), r('cantine', 'parcantine', snd=PORTE, moins='parcantine'))
 scene('gants', 'gants', "Des gants en caoutchouc.\nLe gardien a dû les oublier là.", xy=(8, 3)); zone('gants', (.12, *A('gants', 'gants')[1:]), r('gants_vide', '', 'gants', 0, PIECE), m=0); retour('gants', r('cour')); scene('gants_vide', 'gants_vide', "+ Gants isolants", xy=(9, 3)); retour('gants_vide', r('cour_vide'))
 for n, tx, y in (('cloture', "Ce gardien oublie vraiment tout : voilà sa lampe torche !\nEt avec une échelle, je pourrais escalader la clôture...", 4), ('cloture_vide', "Avec une échelle, je pourrais escalader la clôture.\nIl y en a forcément une quelque part dans ce collège.", 5), ('cloture_e', "L'échelle tient bien contre la clôture.\nPlus qu'à grimper !", 6), ('cloture_vide_e', "L'échelle tient bien contre la clôture.\nPlus qu'à grimper !", 7)):
     scene(n, n, tx, rep=True, xy=(12, y)); retour(n, *VC())
@@ -92,7 +94,7 @@ for k in list('1234567890') + ['OK']: element('digicode', 'TextAreas', 'TextArea
 FINS = {(0, 0): "Je suis enfin dehors... mais il est 23h30 !", (0, 1): "Je suis enfin dehors ! Il est 23h30.\nJe me sens quand même un peu mal pour l'enfant\nqui a perdu son Pokémon à cause de moi...", (1, 0): "Je suis enfin dehors ! Il est 23h45, mais je n'ai pas faim,\nhéhé...", (1, 1): "Je suis enfin dehors ! Il est 23h45, je n'ai pas faim...\nmais cet élève va me détester lundi."}
 film('marche3', 'noir', 'marche_rue', 14, 'fin', 'pas.wav', xy=(9, 5))
 for (l, c), tx in FINS.items(): n = f'dehors{l}{c}'; scene(n, 'rue', tx, oter=['mot', 'hexa'], xy=(6 + l * 2 + c, 5)); zone(n, TOUT, r('marche3')); FILE.append(('t', 'digicode', None, 0, (r(n, COND(l, c)),)))
-scene('fin', 'fin', "Merci de m'avoir aidé à sortir du collège, ahahah...\nHein, mais où allez-vous ?\nFaire de la danse ? OK, pas de problème alors !", 'PKM XY Prof Sycamores theme.ogg', typ=2, rep=True, vol=.7, xy=(10, 5))
+scene('fin', 'fin', "Merci de m'avoir aidé à sortir du collège, ahahah...\nHein, mais où allez-vous ?\nFaire de la danse ? OK, pas de problème alors !", 'nuit.wav', typ=2, rep=True, xy=(10, 5))
 
 # ================================================================ 6. reparer l'ordinateur du prof et ecrire au directeur
 VP = (*BT('profs_off', '!courant'), *BT('profs_on', 'courant')); MANQUE = ("une tour (en salle des profs ?)", "un câble (dans un casier ?)", "une souris (en salle des profs ?)")
@@ -107,9 +109,9 @@ for i, p in enumerate(PIECES):
     l = [m for x, m in zip(p, MANQUE) if not x]; tx = "L'ordinateur du prof... Quelqu'un a pris sa tour et sa souris !\nS'il marchait, je pourrais écrire au directeur.\nIl me faudrait une autre tour, un câble et une souris." if sum(p) == 0 else 'Il me manque encore :\n' + '\n'.join(l) if l else "J'ai toutes les pièces !\nMais cette multiprise a l'air dangereuse sans gants..."
     scene(PCN(p), 'pc', tx, rep=True, xy=(i, 8)); retour(PCN(p), r('salle'))
 scene('pc_gants', 'pc', "J'ai toutes les pièces, et les gants du gardien.\nIl n'y a plus qu'à brancher !", rep=True, xy=(8, 8)); retour('pc_gants', r('salle')); BR = (.14, 0, 1, 1)
-zone('pc_111', BR, r('electrocution_pc'), m=0); zone('pc_gants', BR, r('pc_on', snd='cadenas.wav'), m=0)
+zone('pc_111', BR, r('electrocution_pc'), m=0); zone('pc_gants', BR, r('pc_on', '', 'allume', snd='cadenas.wav'), m=0)
 film('electrocution_pc', 'pc', 'electrocution_pc', 12, 'mort_pc', 'bzzt.wav', xy=(7, 9)); scene('mort_pc', 'mort_prise', "À mains nues, dans une multiprise abîmée...\n(Clique pour revenir en arrière.)", rep=True, xy=(6, 9)); zone('mort_pc', TOUT, r('salle'))
-scene('pc_on', 'pc_on', "Il démarre !\nEt le directeur est encore en ligne sur la messagerie !", xy=(9, 8)); zone('pc_on', A('pc_on', 'ecran'), r('courrier', snd='molette.wav')); scene('courrier', 'courrier', xy=(10, 8)); zone('courrier', (1380 / W, 870 / H, 1860 / W, 1000 / H), r('attente', snd='touche.wav')); retour('courrier', r('pc_on'))
+scene('pc_on', 'pc_on', "Il démarre !\nEt le directeur est encore en ligne sur la messagerie !", xy=(9, 8)); retour('pc_on', r('salle')); zone('pc_on', A('pc_on', 'ecran'), r('courrier', snd='molette.wav')); scene('courrier', 'courrier', xy=(10, 8)); zone('courrier', (1380 / W, 870 / H, 1860 / W, 1000 / H), r('attente', snd='touche.wav')); retour('courrier', r('pc_on'))
 film('attente', 'noir', 'attente', 8, 'directeur_porte', xy=(11, 8)); scene('directeur_porte', 'porte_dir', "06h45. La porte s'ouvre enfin !\n« J'ai lu ton message. Rien de cassé ? »\n« Beau travail sur cet ordinateur ! Allez, je te ramène. »", xy=(12, 8)); zone('directeur_porte', TOUT, r('fin_message'))
 scene('fin_message', 'fin_message', "06h45. Le directeur m'a ramené chez moi.\nQui a dit que la techno ne servait à rien ?", typ=2, rep=True, xy=(13, 8))
 # ================================================================ 7. dormir en salle des profs : les deux mauvaises fins
@@ -132,9 +134,9 @@ SOS = '...---...'
 for e in ('ok', 'ko'):
     for i in range(9):
         if e == 'ko' and i == 0: continue
-        n = f'sos_{e}{i}'; scene(n, f'sos{i}', "Neuf signaux, courts ou longs. Quel message envoyer ?" if (e, i) == ('ok', 0) else '', rep=True, xy=(i, 13 if e == 'ok' else 14)); retour(n, r('salle'))
+        n = f'sos_{e}{i}'; scene(n, f'sos{i}', "Neuf signaux, courts ou longs. Quel message envoyer ?" if (e, i) == ('ok', 0) else '', rep=True, xy=(i, 13 if e == 'ok' else 14)); retour(n, r('fenetre_t'))
         for c, k, sn in (('.', 'court', 'signal_court.wav'), ('-', 'long', 'signal_long.wav')): bon = e == 'ok' and SOS[i] == c; zone(n, A('sos', k), r((f"sos_{'ok' if bon else 'ko'}{i + 1}" if i < 8 else 'voisine' if bon else 'sos_rate'), snd=sn), m=0)
-scene('sos_rate', 'sos9', "Personne ne réagit...\nCe n'était pas le bon message. On recommence !", rep=True, xy=(9, 14)); zone('sos_rate', TOUT, r('sos_ok0')); retour('sos_rate', r('salle'))
+scene('sos_rate', 'sos9', "Personne ne réagit...\nCe n'était pas le bon message. On recommence !", rep=True, xy=(9, 14)); zone('sos_rate', TOUT, r('sos_ok0')); retour('sos_rate', r('fenetre_t'))
 film('voisine', 'signal', 'voisine', 12, 'pompiers', xy=(9, 13)); scene('pompiers', 'pompiers', "La voisine d'en face a compris mon SOS !\n« Allô, les pompiers ? Il y a quelqu'un au collège ! »\n« Accrochez-vous, on descend par la grande échelle. »", oter=['sos'], xy=(10, 13)); zone('pompiers', TOUT, r('fin_sos'))
 scene('fin_sos', 'fin_sos', "23h20. Une descente en grande échelle, et sans payer !\nFinalement, le club radio, ça peut servir.", typ=2, rep=True, xy=(11, 13))
 # ================================================================ 10. le coffre des profs : la cle du local... ou le corrige (mauvaise fin)
@@ -174,17 +176,19 @@ scene('sport_trou', 'sport_trou', "Il est passé à travers le mur.\nLe mur !\n.
 scene('fin_chat', 'fin_chat', "Je suis dehors. Un chat vert a tourné sur lui-même,\npuis il a traversé un mur. Et une palissade.\nJe n'ai pas compris. Personne ne me croira.", typ=2, rep=True, xy=(11, 16))
 
 # ================================================================ 12. le hall (escalier, ascenseur) et le couloir du 2nd etage
-scene('hall_rdc', 'hall_rdc', "Le hall du rez-de-chaussée.\nL'escalier monte jusqu'au 2nd étage.", 'neons.wav', xy=(0, 19)); zone('hall_rdc', A('hall_rdc', 'escalier'), r('etage', snd=PAS), m=0); zone('hall_rdc', A('hall_rdc', 'ascenseur'), r('ascenseur')); retour('hall_rdc', *COUL(snd=PAS))
+scene('hall_rdc', 'hall_rdc', "Le hall du rez-de-chaussée.\nL'escalier monte jusqu'au 2nd étage.", 'neons.wav', xy=(0, 19)); zone('hall_rdc', A('hall_rdc', 'escalier'), r('etage', '', 'monte', snd=PAS), m=0); zone('hall_rdc', A('hall_rdc', 'ascenseur'), r('ascenseur')); retour('hall_rdc', *COUL(snd=PAS))
 # en panne pour l'instant : pour le remettre en marche plus tard, ajouter ici une zone vers 'etage' avec un evenement (par exemple si='ascenseur')
 scene('ascenseur', 'ascenseur', "L'ascenseur est en panne.\nIl faudra prendre l'escalier.", 'neons.wav', rep=True, xy=(1, 19)); retour('ascenseur', r('hall_rdc'))
-scene('etage', 'etage', "Le couloir du 2nd étage.\nLa sortie est en bas : il faut prendre l'escalier.", 'neons.wav', xy=(2, 19)); [(zone('etage', (A('etage', k)[0], .18, A('etage', k)[2], .75), r(k), m=0), scene(k, 'etage', f"La salle {k.upper()}. Fermée à clé, elle aussi.", 'neons.wav', rep=True, xy=(4 + i, 19)), zone(k, TOUT, r('etage'))) for i, k in enumerate(('b210', 'b211'))]; zone('etage', A('etage', 'b212'), r('salle', snd=PORTE), m=0); zone('etage', A('etage', 'profs'), r('lecteur', '!badge'), *BT('profs_off', 'badge !courant', snd=PORTE), *BT('profs_on', 'badge courant', snd=PORTE), m=0); zone('etage', A('etage', 'escalier'), r('hall_rdc', snd=PAS)); retour('etage', r('salle', snd=PORTE))
+scene('etage', 'etage', "Le couloir du 2nd étage.\nLa sortie est en bas : il faut prendre l'escalier.", 'neons.wav', xy=(2, 19)); [(zone('etage', (A('etage', k)[0], .18, A('etage', k)[2], .75), r(k), m=0), scene(k, 'etage', f"La salle {k.upper()}. Fermée à clé, elle aussi.", 'neons.wav', rep=True, xy=(4 + i, 19)), zone(k, TOUT, r('etage'))) for i, k in enumerate(('b210', 'b211'))]; zone('etage', A('etage', 'b212'), r('salle', snd=PORTE, moins='monte'), m=0); zone('etage', A('etage', 'profs'), r('lecteur', '!badge'), *BT('profs_off', 'badge !courant', snd=PORTE), *BT('profs_on', 'badge courant', snd=PORTE), m=0); zone('etage', A('etage', 'escalier'), r('palier', snd=PORTE)); retour('etage', r('salle', '!monte', snd=PORTE), r('hall_rdc', 'monte', snd=PAS, moins='monte'))
+scene('palier', 'palier', "L'escalier.\nIl descend jusqu'au rez-de-chaussée.", 'neons.wav', xy=(3, 18)); zone('palier', A('palier', 'descendre'), *COUL(snd=PAS, moins='monte'), m=0); retour('palier', r('etage', snd=PORTE))
 scene('lecteur', 'lecteur', "La salle des profs... Il faut un badge pour entrer.", 'neons.wav', rep=True, indices={'badge': ["Un prof a peut-être oublié son badge quelque part.\nLes objets trouvés sont gardés au CDI, au rez-de-chaussée.", "La réserve du CDI a un code : la cote d'un auteur.\nSon nom est écrit dans une assiette, à la cantine."]}, xy=(3, 19)); retour('lecteur', r('etage'))
 # ================================================================ 13. l'aile du rez-de-chaussee, la cantine et le CDI : le badge de la salle des profs
 def clavier(s, code, question, *routes):
     FILE.append(('t', s, code, question, routes))
     for k in list('1234567890') + ['OK']: element(s, 'TextAreas', 'TextArea', A(s, 't' + k), .004, 'touche.wav' if k == 'OK' else 'TouchesDigicode.wav', Behaviour=3 if k == 'OK' else 0, Text='' if k == 'OK' else k)
 scene('aile', 'aile', "L'aile de chimie et d'arts plastiques.\nEt au fond, la cantine.", 'neons.wav', xy=(0, 20)); [zone('aile', A('aile', k), r(k, snd=PORTE), m=0) for k in ('chimie', 'arts', 'cantine')]; retour('aile', *COUL(snd=PAS))
-scene('cantine', 'cantine', "La cantine. Ça sent encore la soupe.", 'neons.wav', xy=(1, 20)); zone('cantine', A('cantine', 'soupe'), r('soupe')); zone('cantine', A('cantine', 'livraison'), r('livraison'), m=0); zone('cantine', A('cantine', 'cour'), *VCD, m=0); retour('cantine', r('aile', snd=PORTE))
+scene('cantine', 'cantine', "La cantine. Ça sent encore la soupe.", 'neons.wav', xy=(1, 20)); zone('cantine', A('cantine', 'soupe'), r('soupe')); zone('cantine', A('cantine', 'livraison'), r('livraison'), m=0); RCO = (r('cour', 'parcour !gants', snd=PAS, moins='parcour'), r('cour_vide', 'parcour gants', snd=PAS, moins='parcour'))
+zone('cantine', A('cantine', 'cour'), *[{**o, 'si': o['si'] + ['!parcour'], 'plus': o['plus'] + ['parcantine']} for o in VCD], *RCO, m=0); retour('cantine', r('aile', '!parcour', snd=PORTE), *RCO)
 scene('soupe', 'soupe', "Une soupe aux vermicelles... en forme de lettres !\nCinq lettres en désordre. On dirait un nom.", 'neons.wav', xy=(2, 20)); retour('soupe', r('cantine'))
 scene('cdi', 'cdi', "Le CDI. Des livres, des livres...\net une réserve fermée par un code.", 'neons.wav', xy=(3, 20)); zone('cdi', A('cdi', 'catalogue'), r('catalogue')); zone('cdi', (*A('cdi', 'reserve')[:3], .69), r('reserve', '!reserve'), r('reserve_ouverte', 'reserve !badge'), r('reserve_vide', 'reserve badge'), m=0); retour('cdi', *COUL(snd=PORTE))
 scene('catalogue', 'catalogue', "Le catalogue du CDI.\nChaque auteur a sa cote : un numéro à quatre chiffres.", 'neons.wav', xy=(4, 20)); retour('catalogue', r('cdi'))
@@ -207,6 +211,23 @@ scene('livraison', 'livraison', "La porte des livraisons. Elle donne sur la rue 
 scene('livreur', 'livreur', "« Livraison ! Cent kilos de vermicelles ! »\n« Un prof ?! À cette heure-ci ? »\n« Bon, poussez-vous, je suis pressé. »", oter=['livraison'], xy=(4, 22)); zone('livreur', TOUT, r('fin_livraison'))
 scene('fin_livraison', 'fin_livraison', "00h10. Sorti par la porte des vermicelles !\nLundi, à la cantine, je reprendrai deux fois des pâtes.", typ=2, rep=True, xy=(5, 22))
 
+# ================================================================ 14 bis. la musique
+# Le moteur garde la musique quand la scene suivante a le meme fichier, et la relance du debut sinon : une seule musique par grande zone, et
+# le meme fichier pour les animations de marche que pour leur arrivee.  Il ignore Volume : le volume est regle dans les fichiers (musique/musiques.py).
+# Sans musique expres : le reveil, les accidents, les mauvaises fins, le directeur, le local de sport et le chat.
+MUSIQUE = {
+    'menu': 'menu aide credits',
+    'ecole': 'salle porte* horaires telephone postit fenetre fenetre_t cadenas cartable* pc_* courrier pendule* piles_prises* sos_* voisine marche1 couloir casier* digicode plan local* fleches disjoncteurs hall_rdc ascenseur palier etage b210 b211 lecteur',
+    'profs': 'profs_* cafe_* tasse prise_* carton* frigo* banquette* liege note_* coffre* corrige dodo nuit_blanche',
+    'cour': 'marche2 cour cour_vide gants* cloture* torche_prise* sac_* cahier escalade marche3 dehors*',
+    'aile': 'aile cantine soupe cdi catalogue reserve* chimie periodique armoire* arts nature cercle meuble toile* livraison',
+    'fin': 'pompiers livreur directeur_porte fin_sos fin_echelle fin_chat fin_livraison fin_message fin_cafe fin_dodo* fin_directeur',
+    'fin_code': 'fin'}
+for m, L in MUSIQUE.items():
+    for q in L.split():
+        V = [n for n in S if (n.startswith(q[:-1]) if q[-1] == '*' else n == q)]; assert V, q
+        for n in V: assert 'musique' not in S[n]['Ambience']['Path'], n; S[n]['Ambience'] = son(f'musique_{m}.ogg', True, .5)
+
 # ================================================================ 15. l'horloge du jeu
 # Le moteur n'a pas de minuterie. Une image invisible (horloge.gif) fait un tour en 40 s dans chaque scene, et reprend ou elle en etait
 # quand on y revient. A chaque tour, une transition ajoute l'evenement suivant : m1, m2... m90. Le 90e tour (60 min) ajoute "tard".
@@ -226,7 +247,7 @@ for q, s, z, m, routes in FILE:
     if q == 'z': de = element(s, 'ClickAreas', 'ClickArea', z, m)
     elif q == 'r': de = element(s, 'Objects', 'SimpleObject', (.018, .76, .098, .76 + .08 * W / H), 0, EventsRequired=[], Image='Objects/Retour.png', PuzzlePiece=False)
     for o in routes:
-        k = dict(si=o['si'], plus=o['plus'], fondu=o['fondu'], snd=o['snd'])
+        k = dict(si=o['si'], plus=o['plus'], moins=o['moins'], fondu=o['fondu'], snd=o['snd'])
         if q == 'z': lien('ClickAreaToScene', de, o['vers'], **k)
         elif q == 'r': lien('ObjectToScene', de, o['vers'], **k)
         elif q == 'g': lien('SceneToScene', S[s]['Path'], o['vers'], Riddle={'Gif': {}, 'MaxTime': 'none', 'Which': 'Gif'}, **k)

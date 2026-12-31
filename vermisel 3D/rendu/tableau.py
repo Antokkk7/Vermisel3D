@@ -43,6 +43,6 @@ if __name__ == '__main__':
     for i, (x, c) in enumerate((("Clique sur tout ce qui t'intrigue : objets, portes, papiers...", BL), ('Clique aussi pour faire avancer les textes.', BL), ("La flèche ramène à l'endroit précédent.", BL), ("L'ampoule, en haut à gauche, donne un indice quand elle s'allume.", JA), ("Une bêtise ? Pas grave, le jeu revient juste avant.", VE), ('Quitter : touche Échap.', RO))): t.rond(185, 402 + i * 132, 13, c, 12); t.texte(240, 358 + i * 132, x, 60, c, 'segoepr')
     t.sauve('tableau_aide')
     t = Craie(); t.texte(130, 50, 'Crédits', 160, JA); t.trait([(150, 300), (760, 290)], JA, 10)
-    for i, (a, b) in enumerate((('Développement', 'Alexis'), ('Production', 'Antok'), ('Moteur', 'SEGMent - IUT Tarbes'), ('Musique de fin', 'Pokémon X et Y, Prof. Platane'))): t.texte(170, 370 + i * 190, a, 52, BU, 'segoepr'); t.texte(170, 435 + i * 190, b, 82)
+    for i, (a, b) in enumerate((('Développement', 'Alexis'), ('Production', 'Antok'), ('Moteur', 'SEGMent - IUT Tarbes'), ('Musiques libres (CC0)', 'nene, Fupi, Cleyton Kauffman, iamoneabe,\nYoiyami, artisticdude, qubodup'))): t.texte(170, 370 + i * 190, a, 52, BU, 'segoepr'); t.texte(170, 435 + i * 190, b, 82 if i < 3 else 54)
     t.sauve('tableau_credits')
     o = Image.open(ICI + '/../originaux/UI/TitleLoading.png').convert('RGB').crop((1240, 440, 1560, 721)).resize((960, 843), Image.LANCZOS); p = Image.new('RGB', (1060, 1100), (238, 234, 222)); p.paste(o, (50, 50)); p.save(T + 'photo_equipe.png'); print('ok')

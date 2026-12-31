@@ -180,7 +180,13 @@ def toile():
     im = im.filter(ImageFilter.GaussianBlur(1.6)); d = ImageDraw.Draw(im); im.save(f'{OUT}/toile.png')
 def camion():
     im = Image.new('RGB', (2000, 700), (236, 226, 200)); d = ImageDraw.Draw(im); d.rectangle((0, 0, 2000, 60), fill=(190, 40, 34)); d.rectangle((0, 640, 2000, 700), fill=(190, 40, 34)); d.text((1000, 260), 'VERMICELLES', font=F('impact', 270), fill=(190, 40, 34), anchor='mm'); d.text((1000, 500), 'EXPRESS   livraison de nuit', font=F('segoeprb', 100), fill=(60, 44, 36), anchor='mm'); im.save(f'{OUT}/camion.png')
+def panneau_escalier():
+    """le panneau suspendu du couloir : l'escalier est derriere le joueur (fleche de demi-tour)"""
+    im = Image.new('RGB', (1200, 420), (32, 44, 66)); d = ImageDraw.Draw(im); c, j = (235, 235, 235), (245, 214, 120); d.rectangle((14, 14, 1185, 405), outline=c, width=8)
+    d.arc((90, 80, 290, 280), 180, 360, fill=j, width=38); d.line((271, 178, 271, 340), fill=j, width=38); d.line((109, 178, 109, 262), fill=j, width=38); d.polygon([(40, 250), (178, 250), (109, 350)], fill=j)
+    d.text((360, 140), 'ESCALIER', font=F('arialbd', 150), fill=c, anchor='lm'); d.text((364, 300), 'vers le 2nd étage', font=F('arialbd', 92), fill=j, anchor='lm'); im.save(f'{OUT}/versescalier.png')
 def panneaux_salles():
+    panneau_escalier(); etiquette('versrdc', 'REZ-DE-CHAUSSÉE \u25bc', 1100, 240, (32, 44, 66), (235, 235, 235), 90)
     m, c = (32, 44, 66), (235, 235, 235); j, n = (240, 196, 30), (20, 20, 20)
     etiquette('cdi', 'CDI', 700, 300, m, c, 170); etiquette('chimie', 'CHIMIE', 700, 260, m, c, 130); etiquette('arts', 'ARTS\nPLASTIQUES', 700, 300, m, c, 96); etiquette('cantinep', 'CANTINE', 700, 260, m, c, 120); [etiquette(b, b.upper(), 500, 200, m, c, 120) for b in ('b210', 'b211', 'b212')]; etiquette('escalier', 'ESCALIER', 700, 240, m, c, 110)
     etiquette('aile', 'CHIMIE - ARTS\nCANTINE', 800, 300, m, c, 96); etiquette('panne', 'EN PANNE', 700, 420, j, n, 130); etiquette('badgeobl', 'BADGE\nOBLIGATOIRE', 700, 300, j, n, 86); etiquette('revelateur', 'RÉVÉLATEUR\nencre invisible', 700, 400, (238, 236, 246), (74, 44, 150), 82); etiquette('interdit2', 'NE RIEN\nMÉLANGER !', 700, 300, j, n, 96)

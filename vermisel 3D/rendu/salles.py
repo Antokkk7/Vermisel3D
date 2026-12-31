@@ -82,6 +82,24 @@ def etage2():
     [groupe(i4(5, y, 0), D90, 1, lambda: fenetre_n(4.2, 4.2, 3.2, 170)) for y in (8.6, 14.8)]; groupe(i4(5, -4.4, 0), D90, 1, lambda: affiche_n(3)); [neon_n(i4, 0, y, 9, on=y == 8) for y in (-13, -6, 1, 8, 15)]; lampe('ni6', 'AREA', i4(0, -14, 8.4), 150, CHAUD, i4(0, -8, 0), 4); [lampe('ni7', 'SPOT', i4(-x * .2, -14.5, 8.4), 200, (.80, .90, 1), i4(x, -8.4, 3.6), .6, 50) for x in (-5, 5)]; lampe('ni1', 'AREA', i4(0, 8, 8.5), 460, (.78, .90, 1), i4(0, 8, 0), 3); lampe('ni2', 'AREA', i4(0, -6, 8.4), 130, CHAUD, i4(0, 0, 0), 4); lampe('ni3', 'SPOT', i4(0, 13, 8.4), 420, VERT, i4(0, 20, 5), .5, 60); lampe('ni4', 'SPOT', i4(-1, -5, 8.4), 260, (.80, .90, 1), i4(5, 2, 3.4), .6, 50); lampe('ni5', 'SPOT', i4(1, -6, 8.4), 260, CHAUD, i4(-5, .5, 3.4), .6, 50)
 etage2()
 
+# ================================================================ L'ESCALIER VU DU 2nd ETAGE : il descend
+N2 = plateau(5800); n4 = V3(N2)
+def palier():
+    global DESC
+    ma_ = D.materials['R_marche']; g = 1.05   # g : la profondeur d'une marche
+    boite('ns', n4(-6, -9, -.5), n4(6, 0, 0), soln); boite('ns', n4(-6.3, -9, -14), n4(-6, 18.3, 10), m2nd); boite('ns', n4(6, -9, -14), n4(6.3, 18.3, 10), m2nd); boite('ns', n4(-6, 18, -14), n4(6, 18.3, 10), m2nd); boite('ns', n4(-6.3, -9.3, 0), n4(6.3, -9, 10), m2nd); boite('ns', n4(-6.3, -9.3, 10), n4(6.3, 18.3, 10.3), plafond); boite('ns', n4(-6, -9, -14.3), n4(6, 18, -14), soln)
+    boite('nme', n4(-6, -.1, -.08), n4(6, .02, .012), noirp); boite('ns', n4(-6, 12 * g, -6.5), n4(6, 18, -6), soln); boite('nme', n4(-6, 12 * g - .02, -6.08), n4(-.2, 12 * g + .12, -5.988), noirp)
+    DESC = []
+    for i in range(12):
+        DESC.append(boite('nma', n4(.2, i * g, -.5 * (i + 1) - .9), n4(6, (i + 1) * g + .05, -.5 * (i + 1)), ma_, .02)); boite('nme', n4(.2, (i + 1) * g - .1, -.5 * (i + 1) - .07), n4(6, (i + 1) * g + .06, -.5 * (i + 1) + .012), noirp)
+        boite('nma', n4(-6, (11 - i) * g - .05, -6 - .5 * (i + 1) - .9), n4(-.2, (12 - i) * g, -6 - .5 * (i + 1)), ma_, .02); boite('nme', n4(-6, (11 - i) * g - .06, -6 - .5 * (i + 1) - .07), n4(-.2, (11 - i) * g + .1, -6 - .5 * (i + 1) + .012), noirp)
+    for x, a, b in ((.32, (0, 2.8), (12 * g, -3.2)), (5.8, (0, 2.8), (12 * g, -3.2)), (-.32, (12 * g, -3.2), (0, -9.2)), (-5.8, (12 * g, -3.2), (0, -9.2))):
+        cyl('nra', n4(x, *a), n4(x, *b), .1, rouge, 16); [cyl('nra', n4(x, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 2.8), n4(x, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), .05, gris, 12) for t in [k / 12 for k in range(13)]]
+    cyl('nra', n4(-6, -.15, 2.8), n4(.32, -.15, 2.8), .1, rouge, 16); [cyl('nra', n4(-6 + k * .7, -.15, 0), n4(-6 + k * .7, -.15, 2.8), .05, gris, 12) for k in range(10)]
+    groupe(n4(-3.1, 18, 0), 0, 1, lambda: fenetre_n(4.4, 4.2, -1.2, 300)); groupe(n4(3.1, 18, 0), 0, 1, lambda: pancarte('versrdc', 1.6, 5.2, 1.14))
+    lampe('nn1', 'AREA', n4(0, 2, 9.6), 620, (.78, .90, 1), n4(0, 6, -3), 3); lampe('nn2', 'SPOT', n4(2, 6, 7), 420, CHAUD, n4(3.1, 18, 1), .5, 50); lampe('nn3', 'POINT', n4(-3, 9, -3), 90, (.78, .90, 1), taille=.6)
+palier()
+
 # ================================================================ L'AILE : chimie, arts plastiques, cantine
 J2 = plateau(4100); j4 = V3(J2)
 def aile():
@@ -254,6 +272,9 @@ def camion():
 CAMI = nouveaux(camion); CACHES += CAMI
 # --- le couloir du rez-de-chaussee : la porte de l'aile, au fond
 PAIL = groupe((204.2, -27.9, .4), math.atan2(-.85, .52), 2.9, lambda: porte_n(W('porteaile', (.30, .10, .05), rug=.45), 'aile', 5.4, 6.3, True, hubc, 1.6)); lampe('k_aile', 'SPOT', (184, -17, 30), 15000, CHAUD, (204, -28, 14), 1.5, 48)
+# --- le meme couloir : un panneau suspendu, car l'escalier est derriere le joueur
+def vers_escalier(): boite('nve2', (-5.2, -.2, -1.82), (5.2, .2, 1.82), noirp, .06); panneau('nve2', (0, -.21, 0), 10.2, 3.57, (0, -1, 0), image('nversescalier', 'versescalier')); [cyl('nve2', (x, 0, 1.8), (x, 0, 9), .1, gris, 12) for x in (-4.2, 4.2)]
+PVES = groupe((74, -.6, 24.0), D90, 1, vers_escalier); lampe('k_vesc', 'SPOT', (58, -3, 20), 2600, (.86, .93, 1), (74, -.6, 24), 1, 50)
 # --- la cour : le batiment de la cantine
 def cantine_cour():
     mc = W('crepicant', (.30, .26, .19), (.38, .33, .25), .5, .9, relief=.2); boite('cc', (-11, 0, 0), (9, 6.8, 7.6), mc); boite('cc', (-11.4, -.8, 7.6), (9.4, 7.0, 8.1), noirp, .05); boite('cc', (-11, -.05, 0), (9, 0, .8), beton); vi = W('vitcant', (1, .62, .28), rug=.2, emi=.55)
@@ -268,6 +289,7 @@ def vues_salles():
     F = dict(sun=((0, 0, -1), 0)); t_ = lambda q, a, b: [tuple(q(*a)), tuple(q(*b))]
     Vue('hall_rdc', h4(0, -12.2, 4.9), h4(0, 3, 4.5), 21, {'escalier': t_(h4, (-7.4, 3, 0), (-1.2, 3, 7.7)), 'ascenseur': t_(h4, (XE - 2, 2.8, 0), (XE + 2, 2.8, 7.2))}, expo=-.05, **F)
     Vue('ascenseur', h4(XE + .3, -7.2, 4.2), h4(XE + .15, 3, 3.9), 33, expo=.45, **F)
+    Vue('palier', n4(2.6, -3.7, 6.3), n4(.9, 9, -2.2), 18, {'descendre': [tuple(n4(.2, .4, -.5)), tuple(n4(6, .4, 2.9)), tuple(n4(.2, 12, -6)), tuple(n4(6, 18, -6)), tuple(n4(-5.8, 12.6, -6))]}, expo=.05, **F)
     Vue('etage', i4(0, -16.4, 4.9), i4(0, 5, 4.2), 21, {'b210': PB0, 'b211': PB1, 'b212': PB2, 'profs': PPR[:-1], 'escalier': PES}, expo=.05, **F)
     Vue('lecteur', i4(-1.4, 1.6, 4.7), i4(5, 3.2, 4.2), 30, expo=.55, **F)
     Vue('aile', j4(0, -11, 4.9), j4(0, 10, 4.2), 21, {'chimie': PCH, 'arts': PAR, 'cantine': PCA}, expo=-.05, **F)

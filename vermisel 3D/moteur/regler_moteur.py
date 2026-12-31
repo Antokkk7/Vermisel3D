@@ -1,5 +1,6 @@
 """Adapte le moteur SEGMent a Vermisel 3D.  python regler_moteur.py DOSSIER_DU_MOTEUR
-1. le voile entre deux scenes est noir au lieu de blanc (epilepsie) ; 2. la molette ne zoome plus ; 3. l'introduction est jouee par IntroVermisel.cs, qui charge le jeu derriere la video.
+1. le voile entre deux scenes est noir au lieu de blanc (epilepsie) ; 2. la molette ne zoome plus ; 3. l'introduction est jouee par IntroVermisel.cs, qui charge le jeu derriere la video ;
+4. une transition ajoute ou retire ses evenements a chaque passage, et plus seulement au premier (la fleche de retour s'en sert pour savoir d'ou l'on vient).
 Prevu pour la version de SEGMent livree avec le jeu (Unity 2019.4.10f1). Peut etre relance sans risque : ce qui est deja fait est laisse tel quel."""
 import sys, os, struct, subprocess, glob
 ICI = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(os.path.abspath(sys.argv[1]), 'SEGMent_Data') + os.sep; M = D + 'Managed' + os.sep
@@ -24,4 +25,6 @@ def compiler():
     csc = os.path.join(os.environ['WINDIR'], 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe'); R = [x for x in glob.glob(M + '*.dll') if os.path.basename(x).startswith(('mscorlib', 'netstandard', 'System.dll', 'System.Core', 'UnityEngine.', 'Assembly-CSharp'))]
     r = subprocess.run([csc, '/nologo', '/noconfig', '/nostdlib', '/optimize', '/target:library', '/warn:1', '/out:' + M + DLL.decode(), *('/r:' + x for x in R), os.path.join(ICI, 'IntroVermisel.cs')], capture_output=True, text=True, errors='replace'); print(r.stdout.strip()); assert not r.returncode
 octets('level1', 35532, struct.pack('<4f', 1, 1, 1, 1), struct.pack('<4f', 0, 0, 0, 1)); octets('globalgamemanagers', 5392, struct.pack('<f', .1), struct.pack('<f', 0))
+# GraphTransition.PopEventsToAdd et PopEventsToRemove rendent une copie de la liste puis la vident : on enleve le vidage
+for o, x in ((32564, 'a9'), (32596, 'aa')): octets('Managed/Assembly-CSharp.dll', o + 12, bytes.fromhex(f'027b{x}0100046f7e01000a'), bytes(11))
 compiler(); script(); g = open(D + 'globalgamemanagers', 'rb').read(); assert g.count(VIEILLE) + g.count(DLL) == 1; open(D + 'globalgamemanagers', 'wb').write(g.replace(VIEILLE, DLL)); print('moteur pret')
