@@ -40,10 +40,9 @@ Ce jeu sert de prototype pour tester des mécaniques simples de game design mais
 | `moteur/` | Le moteur SEGMent, sans aucun fichier du jeu |
 | `vermisel 3D/` | Les sources 3D (scène Blender, modèles, textures) |
 | `vermisel 3D/rendu/` | Les scripts qui fabriquent les images, les GIF, les sons et `Game.segment` |
-| `vermisel 3D/intro/` | Les scripts qui fabriquent la vidéo d'introduction |
 | `vermisel 3D/moteur/` | Le script qui adapte le moteur au jeu, l'introduction et le menu « Paramètres » |
 | `vermisel 3D/lanceur/` | Le script qui range tout le jeu dans un seul `.exe` |
-| `vermisel 3D/musique/` | Les scripts qui préparent les musiques, et leurs crédits |
+| `vermisel 3D/musique/` | Les crédits des musiques |
 | `vermisel 3D/originaux/` | Les visuels, les sons MP3, l'écran de chargement et le `Game.segment` de la première version |
 | `Vermisel3D.bat` | Lance le moteur sur le dossier `jeu/` |
 
@@ -117,16 +116,7 @@ python regler_moteur.py ../../moteur
 
 ### L'introduction
 
-La vidéo `jeu/Videos/Intro.mp4` est fabriquée par les scripts de `vermisel 3D/intro/`. Avec `PERSOS` et `IMAGES` deux dossiers temporaires (la première commande est à lancer quatre fois : `jour`, `dir`, `chat` et `camion`) :
-
-```
-blender -b --disable-autoexec "../Classe/salle de classe.blend" -P persos.py -- PERSOS jour
-python intro.py PERSOS IMAGES
-python intro.py PERSOS IMAGES controle
-blender -b --factory-startup -P video.py -- IMAGES ../../jeu/Videos/Intro.mp4 SORTIE/intro.wav
-```
-
-`controle` vérifie qu'il n'y a pas de flash. La musique est le fichier son donné à la fin de la dernière commande : `SORTIE/intro.wav`, fabriqué par `musiques.py` (voir « Musiques »). Son volume dans le jeu est la constante `SON` de `IntroVermisel.cs`.
+La vidéo est `jeu/Videos/Intro.mp4`. Son volume dans le jeu est la constante `SON` de `IntroVermisel.cs`. Les scripts qui l'ont fabriquée, comme ceux qui ont préparé les musiques, ont été retirés après la version 2.1 : ils restent disponibles sous l'étiquette Git `2.1`, dans `vermisel 3D/intro/` et `vermisel 3D/musique/`.
 
 ### L'ascenseur
 
@@ -153,21 +143,11 @@ Le fichier `.blend` n'est jamais modifié. Les nouvelles salles sont modélisée
 
 `tableau.py` dessine à la craie le menu, l'aide, les paramètres, les crédits et l'écran de chargement (`jeu/UI/TitleLoading.png`).
 
-Les sons doivent être en OGG ou en WAV : sous Windows, le moteur ne lit pas les MP3 et ils restent muets. Pour convertir un dossier de MP3 :
-
-```
-blender -b -P sons.py -- ../originaux/Sounds ../../jeu/Sounds
-```
+Les sons doivent être en OGG ou en WAV : sous Windows, le moteur ne lit pas les MP3 et ils restent muets.
 
 #### Musiques
 
-Les musiques sont libres (CC0) : les morceaux, leurs auteurs et leurs liens sont dans [`musique/CREDITS.md`](vermisel%203D/musique/CREDITS.md). La liste `MUSIQUE` de `construire.py` dit laquelle est jouée dans chaque scène. Le moteur reprend la musique au début quand le fichier change et ignore le volume des ambiances : il faut une seule musique par zone, et le volume se règle dans `musiques.py`. Pour les refaire à partir des morceaux d'origine convertis en WAV :
-
-```
-cd "vermisel 3D/musique"
-python musiques.py ORIGINAUX ../../jeu/Sounds SORTIE
-blender -b --factory-startup -P ogg.py -- SORTIE ../../jeu/Sounds
-```
+Les musiques sont libres (CC0) : les morceaux, leurs auteurs et leurs liens sont dans [`musique/CREDITS.md`](vermisel%203D/musique/CREDITS.md). La liste `MUSIQUE` de `construire.py` dit laquelle est jouée dans chaque scène. Le moteur reprend la musique au début quand le fichier change et ignore le volume des ambiances : il faut une seule musique par zone, et le volume se règle dans les fichiers eux-mêmes.
 
 Les sons du local de sport sont fabriqués par `chanson.py` :
 

@@ -213,7 +213,7 @@ scene('fin_livraison', 'fin_livraison', "00h10. Sorti par la porte des vermicell
 
 # ================================================================ 14 bis. la musique
 # Le moteur garde la musique quand la scene suivante a le meme fichier, et la relance du debut sinon : une seule musique par grande zone, et
-# le meme fichier pour les animations de marche que pour leur arrivee.  Il ignore Volume : le volume est regle dans les fichiers (musique/musiques.py).
+# le meme fichier pour les animations de marche que pour leur arrivee.  Il ignore Volume : le volume est regle dans les fichiers.
 # Sans musique expres : le reveil, les accidents, les mauvaises fins, le directeur, le local de sport et le chat.
 MUSIQUE = {
     'menu': 'menu aide credits parametres',
