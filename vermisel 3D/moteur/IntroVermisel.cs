@@ -6,6 +6,7 @@ public class IntroVermisel : MonoBehaviour {
     public bool m_mustStreamVideo; public string m_sceneToGoToOnClick; public float m_fadeOutTime; public Image m_loadingAdviceImage; public VideoPlayer m_videoPlayer; public CanvasGroup m_canvasGroup;
     public Text m_skipText; public string m_standaloneText; public string m_androidText; public MakeTextTemporallyAppears m_textBlinking;
     void Start() {
+        Parametres.Creer();
         if (m_videoPlayer != null) m_videoPlayer.gameObject.SetActive(false);
         if (m_skipText != null) m_skipText.enabled = false;
         var g = new GameObject("IntroVermisel"); DontDestroyOnLoad(g); g.AddComponent<EcranIntro>().Commencer(m_sceneToGoToOnClick, m_skipText != null ? m_skipText.font : null);
@@ -42,7 +43,7 @@ public class EcranIntro : MonoBehaviour {
         v.errorReceived += (p, m) => { Debug.LogWarning("Intro : " + m); finie = true; }; v.loopPointReached += p => finie = true; v.Prepare();
         for (float t = 0; !v.isPrepared && !finie; t += Mathf.Min(Time.unscaledDeltaTime, .1f)) { if (t > ATTENTE_VIDEO) finie = true; yield return null; }   // pas de video : on passe directement au jeu
         if (finie) yield break;
-        if (v.audioTrackCount > 0) v.SetDirectAudioVolume(0, SON); ecran.texture = v.texture; ecran.color = Color.white; v.Play();
+        if (v.audioTrackCount > 0) v.SetDirectAudioVolume(0, SON * Parametres.Gain); ecran.texture = v.texture; ecran.color = Color.white; v.Play();
     }
     IEnumerator Charger() {
         while (v == null || !(v.frame > 0 || finie)) yield return null;   // la premiere image d'abord
@@ -69,7 +70,7 @@ public class EcranIntro : MonoBehaviour {
         if (finie || Input.GetKeyDown(KeyCode.Escape) || (dessus && Input.GetMouseButtonUp(0))) { sortie = true; if (journal) Debug.Log("INTRO sortie " + (finie ? "fin de la video" : "passee")); StartCoroutine(Sortir()); }
     }
     IEnumerator Sortir() {
-        for (float t = 0; t < 1; t += Time.unscaledDeltaTime / FONDU) { tout.alpha = 1 - t; if (v != null && v.audioTrackCount > 0) v.SetDirectAudioVolume(0, SON * (1 - t)); AudioListener.volume = volume * t; yield return null; }
+        for (float t = 0; t < 1; t += Time.unscaledDeltaTime / FONDU) { tout.alpha = 1 - t; if (v != null && v.audioTrackCount > 0) v.SetDirectAudioVolume(0, SON * Parametres.Gain * (1 - t)); AudioListener.volume = volume * t; yield return null; }
         AudioListener.volume = volume; foreach (var c in cameras) if (c.Key != null) c.Key.eventMask = c.Value; Destroy(gameObject);
     }
 }

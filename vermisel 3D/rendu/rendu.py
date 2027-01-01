@@ -579,7 +579,7 @@ RQ, P3 = RQ0, P30
 
 # tableau noir : chargement, menu, aide, credits
 M_ = plateau(2700); mtab = W('murtableau', (.50, .47, .40), (.60, .56, .48), .5, .9, relief=.2, split=-6.6, bas=(.30, .50, .54)); boite('m_mur', M_ + Vector((-60, .3, -30)), M_ + Vector((60, .9, 30)), mtab)
-TAB = {n: panneau('tableau_' + n, M_ + Vector((0, -.02, 0)), 20, 10.6, (0, -1, 0), image('tab' + n, 'tableau_' + n, rug=.75)) for n in ('menu', 'charge', 'aide', 'credits')}
+TAB = {n: panneau('tableau_' + n, M_ + Vector((0, -.02, 0)), 20, 10.6, (0, -1, 0), image('tab' + n, 'tableau_' + n, rug=.75)) for n in ('menu', 'charge', 'aide', 'credits', 'parametres')}
 for a, b in (((-10.35, -.22, 5.3), (10.35, .3, 5.65)), ((-10.35, -.22, -5.65), (10.35, .3, -5.3)), ((-10.35, -.22, -5.3), (-10, .3, 5.3)), ((10, -.22, -5.3), (10.35, .3, 5.3)), ((-9, -1.0, -5.75), (9, .1, -5.6)), ((-9, -1.05, -5.7), (9, -.95, -5.5))): boite('m_cadre', M_ + Vector(a), M_ + Vector(b), bois, .04)
 for x, c, l in ((-7.2, (.85, .85, .80), .8), (-6.1, (.86, .66, .16), .6), (-5.3, (.75, .25, .22), .5), (3.0, (.85, .85, .80), .7)): cyl('m_craie', M_ + Vector((x, -.6, -5.5)), M_ + Vector((x + l, -.5, -5.5)), .1, W(f'craie{x}', c, rug=.95), 14)
 boite('m_eponge', M_ + Vector((5.2, -.85, -5.58)), M_ + Vector((6.9, -.2, -5.3)), boisf, .04); boite('m_feutre', M_ + Vector((5.2, -.85, -5.32)), M_ + Vector((6.9, -.2, -5.0)), W('feutre', (.30, .31, .30), (.52, .53, .5), 5, 1, relief=.6), .05)
@@ -1060,7 +1060,7 @@ for i in range(4): Vue('rideaux' if i == 3 else f'rid{i}', (44, -12, 15), (165, 
 NT = 14; ZT = (.36, .40, .69, 1.0)   # images du tour, et zone de l'ecran ou il se passe
 spv = (y3(0, -9.9, 4.2), y3(.05, 2.5, 2.75), 24)
 for n, k in (('sport', {}), ('sport_chat', dict(chat=True)), ('sport_yeux', dict(chat=True, lum=False, noir=True)), ('sport_tour', dict(chat=True)), ('sport_trou', dict(trou=True))): Vue(n, *spv, {'chat': CHATS[0]['tout']} if k.get('chat') else {'trou': [tuple(y3(TX - .95 * TS, 3.5, 0)), tuple(y3(TX + .95 * TS, 3.5, 3.6 * TS))]} if k else {}, (lambda k=k: local_sport(**k)), **nul)
-for n in TAB: Vue('tableau_' + n, M_ + v((0, -21.8, .1)), M_ + v((0, 0, -.1)), 35, {'jouer': coin(130, 650, 810, 860), 'aide': coin(130, 880, 990, 1005), 'credits': coin(130, 1030, 580, 1150)} if n == 'menu' else {}, (lambda n=n: montre(n)), sun=((.36, .88, -.42), 2.6), expo=.35)
+for n in TAB: Vue('tableau_' + n, M_ + v((0, -21.8, .1)), M_ + v((0, 0, -.1)), 35, {'jouer': coin(130, 600, 810, 800), 'aide': coin(130, 812, 930, 922), 'parametres': coin(130, 936, 740, 1046), 'credits': coin(130, 1060, 560, 1170)} if n == 'menu' else {}, (lambda n=n: montre(n)), sun=((.36, .88, -.42), 2.6), expo=.35)
 vues_salles()
 
 # ================================================================ rendu

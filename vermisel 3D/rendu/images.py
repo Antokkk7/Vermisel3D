@@ -157,7 +157,7 @@ def horloges(n=60):
     for i, x in enumerate(im): x.putpalette([0, 0, 0, 1, 1, 1] + [0] * 762); x.putpixel((i % 8, i // 8), 1)
     im[0].save(f'{SC}/horloge.gif', save_all=True, append_images=im[1:], duration=39600 // n, loop=0, disposal=2, transparency=0, optimize=False)
 def menus():
-    for n in ('menu', 'aide', 'credits'): sauve(etalonne(src('tableau_' + n)), n)
+    for n in ('menu', 'aide', 'credits', 'parametres'): sauve(etalonne(src('tableau_' + n)), n)
     os.makedirs(JEU + '/UI', exist_ok=True); etalonne(src('tableau_charge'), grain=0).save(JEU + '/UI/TitleLoading.png', optimize=True)
 def fleche():
     sauve(Image.new('RGB', (W, H), (0, 0, 0)), 'noir')

@@ -37,9 +37,9 @@ def SPO(si='', **k):   # le local de sport : noir ; des yeux si la canette est p
 TOUT = (0, 0, 1, 1); A = lambda v, k: Z[v][k]
 
 # ================================================================ 0. le menu
-scene('menu', 'menu', typ=1, xy=(-1, 0)); scene('aide', 'aide', xy=(-1, 1)); scene('credits', 'credits', xy=(-1, 2))
-for k, v in (('jouer', 'bureau'), ('aide', 'aide'), ('credits', 'credits')): zone('menu', A('tableau_menu', k), r(v, snd='molette.wav'))
-retour('aide', r('menu')); retour('credits', r('menu'))
+scene('menu', 'menu', typ=1, xy=(-1, 0)); scene('aide', 'aide', xy=(-1, 1)); scene('credits', 'credits', xy=(-1, 2)); scene('parametres', 'parametres', xy=(-1, 3))   # les reglages eux-memes : ../moteur/Parametres.cs
+for k, v in (('jouer', 'bureau'), ('aide', 'aide'), ('parametres', 'parametres'), ('credits', 'credits')): zone('menu', A('tableau_menu', k), r(v, snd='molette.wav'))
+retour('aide', r('menu')); retour('credits', r('menu')); retour('parametres', r('menu'))
 # ================================================================ 1. la salle de classe
 PIECES = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]; PCN = lambda p: 'pc_%d%d%d' % p; PCC = lambda p: ' '.join(('' if x else '!') + n for x, n in zip(p, ('tour', 'cable', 'souris')))
 PC_R = [r(PCN(p), PCC(p)) for p in PIECES if sum(p) < 3] + [r('pc_111', PCC((1, 1, 1)) + ' !gants'), r('pc_gants', PCC((1, 1, 1)) + ' gants !allume'), r('pc_on', PCC((1, 1, 1)) + ' gants allume')]
@@ -216,7 +216,7 @@ scene('fin_livraison', 'fin_livraison', "00h10. Sorti par la porte des vermicell
 # le meme fichier pour les animations de marche que pour leur arrivee.  Il ignore Volume : le volume est regle dans les fichiers (musique/musiques.py).
 # Sans musique expres : le reveil, les accidents, les mauvaises fins, le directeur, le local de sport et le chat.
 MUSIQUE = {
-    'menu': 'menu aide credits',
+    'menu': 'menu aide credits parametres',
     'ecole': 'salle porte* horaires telephone postit fenetre fenetre_t cadenas cartable* pc_* courrier pendule* piles_prises* sos_* voisine marche1 couloir casier* digicode plan local* fleches disjoncteurs hall_rdc ascenseur palier etage b210 b211 lecteur',
     'profs': 'profs_* cafe_* tasse prise_* carton* frigo* banquette* liege note_* coffre* corrige dodo nuit_blanche',
     'cour': 'marche2 cour cour_vide gants* cloture* torche_prise* sac_* cahier escalade marche3 dehors*',
@@ -237,7 +237,7 @@ for m, L in MUSIQUE.items():
 TOURS, IMAGES = 90, 60; RAPIDE = ((80, 'courant'), (84, 'dehors !courant')); LONGUES = 'salle couloir cour cour_vide profs_off profs_on profs_off_o profs_on_o hall_rdc etage aile cantine cdi chimie arts'.split()
 for h in LONGUES:
     o = S[h]; scene(h + '_b', h, amb='', xy=(0, 0)); b = S[h + '_b']; b.update(Ambience=dict(o['Ambience']), CuesToRemove=list(o['CuesToRemove']), Rect=[o['Rect'][0] + 60, o['Rect'][1] + 60, 400, 400]); FILE += [(q, h + '_b', z, m, x) for q, s_, z, m, x in FILE if s_ == h]
-SANS = {n for n in S if n[:4] == 'sos_'} | {'surpris', 'pompiers', 'rideaux', 'local_ferme', 'torche_prise', 'torche_prise_p', 'piles_prises', 'piles_prises_t', 'corrige'} | {'menu', 'aide', 'credits', 'cadenas', 'directeur', 'directeur_porte', 'pc_on', 'courrier', 'livreur', 'ascenseur', 'lecteur', 'toile_seche', 'b210', 'b211'} | {f'dehors{l}{c}' for l, c in FINS}; HEURE = [n for n in S if n not in SANS and not S[n]['Gifs'] and S[n]['SceneType'] == 0]
+SANS = {n for n in S if n[:4] == 'sos_'} | {'surpris', 'pompiers', 'rideaux', 'local_ferme', 'torche_prise', 'torche_prise_p', 'piles_prises', 'piles_prises_t', 'corrige'} | {'menu', 'aide', 'credits', 'parametres', 'cadenas', 'directeur', 'directeur_porte', 'pc_on', 'courrier', 'livreur', 'ascenseur', 'lecteur', 'toile_seche', 'b210', 'b211'} | {f'dehors{l}{c}' for l, c in FINS}; HEURE = [n for n in S if n not in SANS and not S[n]['Gifs'] and S[n]['SceneType'] == 0]
 for n in HEURE:
     element(n, 'Gifs', 'Gif', (1, .9, 1, .9), 0, Image='Scenes/horloge.gif', Frames=[0] * IMAGES + [2]); S[n]['Gifs'][-1].update(Pos=[1.02, .9], Size=[.005, .005]); jum = n[:-2] if n.endswith('_b') else n + '_b' if n in LONGUES else n; fin_ = 'directeur_vient' if n.startswith('couloir') else jum
     L_ = [r(fin_ if j == TOURS else jum, (f'm{j - 1} ' if j > 1 else '') + f'!m{j} !tard' + ''.join(' !' + e.split()[0] for a, e in RAPIDE if j >= a), f'm{j}' + (' tard' if j == TOURS else '')) for j in range(1, TOURS + 1)] + [r(fin_, f'm{a - 1} {e} !tard', 'tard') for a, e in RAPIDE]
